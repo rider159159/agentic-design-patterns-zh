@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Design Patterns — 繁體中文重點整理</title>
+<meta name="description" content="《Agentic Design Patterns》(Antonio Gulli) 21 種代理設計模式的繁體中文重點整理，每章約 800 字。個人讀書筆記，非官方。">
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#1d2129; --muted:#6b7280; --line:#e6e8eb;
+  --accent:#4f46e5; --accent-soft:#eef2ff; --accent2:#0ea5a4; --code-bg:#f1f3f5; --code-ink:#b1267b;
+  --p1:#4f46e5; --p2:#0ea5a4; --p3:#d97706; --p4:#db2777;
+  --maxw:880px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1115; --panel:#171a21; --ink:#e6e8ec; --muted:#9aa3b2; --line:#262b34;
+    --accent:#8b8cf7; --accent-soft:#1d2030; --accent2:#2dd4bf; --code-bg:#1d222b; --code-ink:#f0a3d0; }
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  line-height:1.85; font-size:16.5px; -webkit-font-smoothing:antialiased;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+code{background:var(--code-bg);color:var(--code-ink);padding:.12em .4em;border-radius:5px;
+  font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em;}
+
+/* layout */
+.wrap{display:flex;max-width:1280px;margin:0 auto;gap:32px;padding:0 24px;}
+.sidebar{position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto;
+  width:288px;flex:0 0 288px;padding:26px 8px 40px 0;border-right:1px solid var(--line);}
+.sidebar h1{font-size:17px;margin:0 0 4px;line-height:1.4;}
+.sidebar .by{font-size:12.5px;color:var(--muted);margin:0 0 18px;}
+.toc{list-style:none;margin:0;padding:0;font-size:14px;}
+.toc-part>a{display:block;font-weight:700;color:var(--ink);margin:14px 0 6px;font-size:13px;letter-spacing:.02em;}
+.toc-part>ul{list-style:none;margin:0 0 4px;padding:0;border-left:2px solid var(--line);}
+.toc-part>ul li a{display:flex;gap:8px;align-items:baseline;padding:3px 10px;color:var(--muted);border-radius:6px;}
+.toc-part>ul li a:hover{background:var(--accent-soft);color:var(--ink);text-decoration:none;}
+.tnum{display:inline-block;min-width:20px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:var(--accent);font-weight:600;}
+
+.content{flex:1 1 auto;min-width:0;max-width:var(--maxw);padding:34px 0 90px;}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px 32px;margin-bottom:34px;}
+.hero .kicker{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;}
+.hero h1{font-size:30px;margin:.25em 0 .15em;line-height:1.25;}
+.hero .sub{color:var(--muted);font-size:15px;margin:.2em 0 0;}
+.hero .lede{margin:18px 0 0;font-size:16px;}
+.hero .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;}
+.hero .stat{background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:5px 14px;font-size:13px;}
+
+.part{margin:0 0 18px;}
+.part-head{margin:46px 0 18px;padding-bottom:14px;border-bottom:2px solid var(--line);}
+.part-no{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;color:#fff;
+  background:var(--accent);padding:3px 10px;border-radius:999px;}
+#part1 .part-no{background:var(--p1);} #part2 .part-no{background:var(--p2);}
+#part3 .part-no{background:var(--p3);} #part4 .part-no{background:var(--p4);}
+.part-head h2{font-size:23px;margin:.4em 0 .2em;}
+.part-desc{color:var(--muted);margin:0;font-size:14.5px;}
+
+.chapter{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:26px 30px;margin:18px 0;scroll-margin-top:18px;}
+.ch-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:6px;}
+.ch-badge{flex:0 0 auto;width:38px;height:38px;border-radius:10px;background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:17px;}
+#part1 .ch-badge{background:var(--p1);} #part2 .ch-badge{background:var(--p2);}
+#part3 .ch-badge{background:var(--p3);} #part4 .ch-badge{background:var(--p4);}
+.ch-titles{flex:1 1 auto;min-width:0;}
+.ch-titles h3{margin:.1em 0 .15em;font-size:20px;}
+.ch-sub{margin:0;color:var(--muted);font-size:13.5px;}
+.ch-pages{flex:0 0 auto;color:var(--muted);font-size:12.5px;white-space:nowrap;margin-top:6px;}
+.ch-body{margin-top:14px;}
+.ch-body .lead{font-size:16.5px;background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 16px;}
+.ch-body h3{font-size:15.5px;margin:22px 0 8px;padding-left:11px;border-left:4px solid var(--accent2);}
+.ch-body p{margin:10px 0;}
+.ch-body ul{margin:10px 0;padding-left:22px;}
+.ch-body li{margin:6px 0;}
+.toplink{display:inline-block;margin-top:14px;font-size:12.5px;color:var(--muted);}
+
+footer{max-width:var(--maxw);margin:0 auto;padding:30px 24px 70px;color:var(--muted);font-size:13px;
+  border-top:1px solid var(--line);}
+footer a{color:var(--accent);}
+
+.menu-toggle{display:none;}
+@media (max-width:900px){
+  .wrap{flex-direction:column;padding:0 16px;gap:0;}
+  .sidebar{position:static;height:auto;width:auto;flex:none;border-right:0;border-bottom:1px solid var(--line);
+    max-height:0;overflow:hidden;padding:0;transition:max-height .3s ease;}
+  .sidebar.open{max-height:75vh;overflow-y:auto;padding:10px 0 24px;}
+  .menu-toggle{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:10px 14px;
+    font-weight:700;cursor:pointer;color:var(--ink);}
+  .content{padding-top:8px;}
+  .hero{padding:22px;}
+  .hero h1{font-size:24px;}
+  .chapter{padding:20px 18px;}
+}
+</style>
+</head>
+<body>
+<a id="top"></a>
+<div class="wrap">
+  <aside class="sidebar" id="sidebar">
+    <h1>Agentic Design Patterns</h1>
+    <p class="by">繁體中文重點整理 · 共 21 章</p>
+    <ul class="toc"><li class="toc-part"><a href="#part1">Part 1 · 執行基礎工法</a><ul><li><a href="#ch1"><span class="tnum">1</span><span class="ttext">提示鏈</span></a></li><li><a href="#ch2"><span class="tnum">2</span><span class="ttext">路由</span></a></li><li><a href="#ch3"><span class="tnum">3</span><span class="ttext">平行化</span></a></li><li><a href="#ch4"><span class="tnum">4</span><span class="ttext">自我反思</span></a></li><li><a href="#ch5"><span class="tnum">5</span><span class="ttext">工具使用</span></a></li><li><a href="#ch6"><span class="tnum">6</span><span class="ttext">規劃</span></a></li><li><a href="#ch7"><span class="tnum">7</span><span class="ttext">多代理協作</span></a></li></ul></li><li class="toc-part"><a href="#part2">Part 2 · 狀態、記憶與適應</a><ul><li><a href="#ch8"><span class="tnum">8</span><span class="ttext">記憶管理</span></a></li><li><a href="#ch9"><span class="tnum">9</span><span class="ttext">學習與適應</span></a></li><li><a href="#ch10"><span class="tnum">10</span><span class="ttext">模型上下文協定 (MCP)</span></a></li><li><a href="#ch11"><span class="tnum">11</span><span class="ttext">目標設定與監控</span></a></li></ul></li><li class="toc-part"><a href="#part3">Part 3 · 穩健性、人機協作與知識</a><ul><li><a href="#ch12"><span class="tnum">12</span><span class="ttext">例外處理與復原</span></a></li><li><a href="#ch13"><span class="tnum">13</span><span class="ttext">人在迴路</span></a></li><li><a href="#ch14"><span class="tnum">14</span><span class="ttext">知識檢索 (RAG)</span></a></li></ul></li><li class="toc-part"><a href="#part4">Part 4 · 規模化與進階能力</a><ul><li><a href="#ch15"><span class="tnum">15</span><span class="ttext">代理間通訊 (A2A)</span></a></li><li><a href="#ch16"><span class="tnum">16</span><span class="ttext">資源感知最佳化</span></a></li><li><a href="#ch17"><span class="tnum">17</span><span class="ttext">推理技巧</span></a></li><li><a href="#ch18"><span class="tnum">18</span><span class="ttext">安全護欄</span></a></li><li><a href="#ch19"><span class="tnum">19</span><span class="ttext">評估與監控</span></a></li><li><a href="#ch20"><span class="tnum">20</span><span class="ttext">優先排序</span></a></li><li><a href="#ch21"><span class="tnum">21</span><span class="ttext">探索與發現</span></a></li></ul></li></ul>
+  </aside>
+  <main class="content">
+    <div class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 章節目錄</div>
+    <section class="hero">
+      <span class="kicker">讀書筆記 · Study Notes</span>
+      <h1>代理設計模式 Agentic Design Patterns</h1>
+      <p class="sub">原著：Antonio Gulli《Agentic Design Patterns — A Hands-On Guide to Building Intelligent Systems》（482 頁）</p>
+      <p class="lede">本書用「設計模式」的方式，把打造 AI 代理(agent)系統的工法系統化成 21 種可重複套用的模式，分成四大部分，每章都配 Python 程式範例。以下是每章約 800 字的繁體中文重點整理，依原書四個 Part 分組，方便快速掌握每個模式「是什麼、解決什麼、怎麼做、何時用」。</p>
+      <div class="stats">
+        <span class="stat">21 種模式</span><span class="stat">4 大分區</span>
+        <span class="stat">每章約 800 字</span><span class="stat">基於原書內文整理</span>
+      </div>
+    </section>
+    <section class="part" id="part1">
+    <div class="part-head">
+      <span class="part-no">Part 1</span>
+      <h2>執行基礎工法</h2>
+      <p class="part-desc">代理如何把一次任務跑完：拆解、分流、平行、反思、用工具、做規劃、多代理分工。</p>
+    </div><article class="chapter" id="ch1">
+      <header class="ch-head">
+        <span class="ch-badge">1</span>
+        <div class="ch-titles">
+          <h3>提示鏈</h3>
+          <p class="ch-sub">把複雜任務拆成有序子步驟、逐步傳遞輸出的提示鏈模式，是建構可靠 LLM 代理系統的基礎骨架。</p>
+        </div>
+        <span class="ch-pages">13 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">提示鏈(Prompt Chaining)是一種把複雜任務拆成多個連續子步驟、讓每個步驟的輸出成為下一步驟輸入的架構模式，也是建構代理系統(Agentic Systems)的基礎設計模式之一。</p>
+
+<h3>這個模式是什麼</h3>
+<p>提示鏈(Prompt Chaining)又稱管線模式(Pipeline Pattern)。其核心概念是：不要把一個複雜問題塞進一個提示裡，而是把它分解成數個焦點明確的子任務，每個子任務由一支獨立的提示處理，產出結果後傳遞給下一支提示。這種「分而治之」的結構讓每一個大型語言模型(LLM)呼叫都只需面對單一明確的操作，整個流程因此得到模組化與可追溯性。</p>
+<p>與此緊密相關的概念是脈絡工程(Context Engineering)：在每一次 LLM 呼叫前，系統主動組裝足夠豐富的上下文——系統提示(system prompt)、外部檢索文件、工具回傳值、使用者歷史互動——而不只是設計一個好問法。提示鏈提供的是流程骨架，脈絡工程則確保每個骨架節點都喂給 LLM 正確且充分的資訊。</p>
+
+<h3>解決什麼問題</h3>
+<p>單一複雜提示在實務上面臨幾個可預期的失效模式：</p>
+<ul>
+  <li><strong>指令遺漏(Instruction Neglect)：</strong>提示太長時，LLM 傾向忽略其中部分指令。</li>
+  <li><strong>脈絡漂移(Contextual Drift)：</strong>隨著推理深入，模型逐漸偏離原始問題的核心。</li>
+  <li><strong>錯誤傳播(Error Propagation)：</strong>前段推理的小錯誤在後段被放大。</li>
+  <li><strong>幻覺風險上升：</strong>認知負擔越重，產生錯誤資訊的機率越高。</li>
+</ul>
+<p>以「分析市場報告、找出趨勢、撰寫郵件」這類多步驟任務為例，單一提示可能摘要做得不錯但資料萃取失準，或者兩者都做了但郵件格式錯亂。提示鏈把這三項工作分別交給三支各司其職的提示，每一步都能獨立驗證再往下傳。</p>
+
+<h3>怎麼運作</h3>
+<p>最基本的提示鏈是線性序列：步驟 N 的輸出直接作為步驟 N+1 的輸入變數。為了讓步驟間的資料傳遞穩定可靠，強烈建議讓每個步驟輸出結構化格式，例如 JSON 或 XML。以趨勢識別步驟為例，輸出一個含 <code>trend_name</code> 與 <code>supporting_data</code> 欄位的 JSON，下一步的郵件撰寫提示就能精確解析，而不是從自然語言中猜測資料邊界。</p>
+<p>更複雜的工作流可以混合平行與序列。例如一個研究代理：先對多篇文章同時執行摘要萃取（平行），再把所有萃取結果合併送進提示鏈進行整合、草稿撰寫、校稿（序列）。獨立子任務走平行以節省時間，相互依賴的步驟才強制序列。</p>
+<p>步驟之間也可以插入確定性邏輯(Deterministic Logic)——格式驗證、計算交給外部工具、條件分支（如某欄位萃取失敗才觸發補救提示）。這讓整條鏈不只是 LLM 呼叫的堆疊，而是 LLM 與程式邏輯交替處理的混合管線。</p>
+
+<h3>實作要點</h3>
+<p>書中示範框架以 <strong>LangChain</strong> 與 <strong>LangGraph</strong> 為主，另外提及 Crew AI 與 Google ADK(Agent Development Kit)。</p>
+<ul>
+  <li><strong>LangChain</strong>：提供線性鏈的基礎抽象。核心 API 是 LangChain Expression Language (LCEL)，以 <code>|</code> 運算子串接 <code>ChatPromptTemplate</code>、LLM 呼叫與 <code>StrOutputParser</code>，語法簡潔直觀。安裝需要 <code>langchain</code>、<code>langchain-openai</code>（或對應 provider 套件）等依賴。</li>
+  <li><strong>LangGraph</strong>：在 LangChain 基礎上加入狀態管理與迴圈支援，適合需要條件分支或反覆精煉的複雜代理流程。</li>
+  <li><strong>結構化輸出</strong>：每個步驟的提示應明確要求輸出格式（JSON schema 或 XML），降低下游解析失敗風險。</li>
+  <li><strong>角色指定</strong>：每個步驟可在系統提示中賦予 LLM 不同角色（如「市場分析師」、「技術文件撰寫者」），有助縮小模型回應的分佈範圍、提高準確度。</li>
+  <li><strong>脈絡工程配套</strong>：必要時接入 Vertex AI Prompt Optimizer 等工具，對各步驟的提示品質進行系統性評估與迭代。</li>
+</ul>
+
+<h3>適用場景與取捨</h3>
+<p>提示鏈適合以下場景：</p>
+<ul>
+  <li>任務本身具備明確的階段性（摘要 → 萃取 → 格式轉換 → 報告生成）</li>
+  <li>步驟之間需要插入外部工具呼叫、資料庫查詢或人工審核</li>
+  <li>多模態推理：圖像辨識、OCR 後數值正規化、再交外部計算器運算，最終整合</li>
+  <li>對話代理的狀態維持：每個對話輪次建構一支新提示，並把前幾輪萃取的意圖與實體帶入</li>
+  <li>程式碼生成的多階段精煉：規格 → 虛擬碼 → 初稿 → 靜態分析 → 修正 → 文件</li>
+</ul>
+<p>主要取捨在於延遲與成本：每個步驟都是一次 LLM 呼叫，串得越長，總回應時間越長、API 費用越高。對於真正簡單的任務，拆鏈反而是過度工程。原則性判斷是：當單一提示已足夠可靠，就不拆；只有當任務有多個邏輯上相互依賴的處理階段、或需要在步驟間驗證輸出品質時，才值得引入提示鏈的開銷。</p>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch2">
+      <header class="ch-head">
+        <span class="ch-badge">2</span>
+        <div class="ch-titles">
+          <h3>路由</h3>
+          <p class="ch-sub">路由模式為代理人插入條件邏輯，依輸入意圖動態分派至對應工具或子代理人，取代固定線性流程。</p>
+        </div>
+        <span class="ch-pages">14 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">路由(Routing)模式讓代理人系統從固定的線性流程躍升為能根據輸入意圖動態分派任務的決策機制。本章說明路由的四種實作策略、三個主流框架的具體做法，以及適合引入路由的場景與取捨。</p>
+
+<h3>這個模式是什麼</h3>
+<p>提示鏈(Prompt Chaining)能處理步驟固定的線性工作流，但現實中許多任務要求系統依據當前狀態或輸入內容選擇不同的處理路徑。路由(Routing)模式在代理人的執行框架中插入條件邏輯，讓系統先評估輸入，再決定要呼叫哪個工具、函式或子代理人(sub-agent)。</p>
+
+<h3>解決什麼問題</h3>
+<p>沒有路由的代理人只能走預先定義的單一路徑，遇到類型迥異的請求只能硬套同一條流程，結果要麼答非所問，要麼必須在單一提示中塞入所有邏輯導致提示過度複雜。路由把「辨識意圖」與「執行任務」拆開，讓每條路徑只需處理自己負責的情境。</p>
+<p>典型例子：客服系統收到問題後，先判斷意圖是查訂單狀態、詢問商品資訊、尋求技術支援，還是意圖不明，再分別導向不同的子代理人或工具鏈——而非對所有問題用同一套回應邏輯。</p>
+
+<h3>怎麼運作</h3>
+<p>路由的核心是一個「評估器」，負責讀取輸入並輸出下一步該走哪條路。本章列出四種實作方式：</p>
+<ul>
+  <li><strong>基於大型語言模型的路由(LLM-based Routing)</strong>：用提示要求模型輸出分類標籤（如 <code>'booker'</code>、<code>'info'</code>、<code>'unclear'</code>），系統再依標籤導向對應處理器。彈性最高，能處理語意模糊的輸入，但每次判斷都需要呼叫模型，延遲與成本較高。</li>
+  <li><strong>基於嵌入向量的路由(Embedding-based Routing)</strong>：將輸入轉為向量，與代表各條路由的向量做相似度比對，導向最接近的路徑。適合語意路由，不依賴關鍵字，但需要預先定義每條路徑的代表向量。</li>
+  <li><strong>規則式路由(Rule-based Routing)</strong>：用 if-else 或正則表達式比對關鍵字或結構化欄位。速度快且完全確定性，但對措辭變化的容忍度低，不易擴展到新類別。</li>
+  <li><strong>機器學習分類器路由(ML Model-based Routing)</strong>：用標記資料微調(fine-tune)一個判別模型，將路由決策編碼進模型權重。推論時不需呼叫 LLM，延遲低；但需要標記資料，且新增路由類別需重新訓練。</li>
+</ul>
+<p>路由評估器可以放在不同位置：流程入口（主任務分類）、中間節點（決定下一步動作）、工具選擇層（從工具集中挑選最合適的工具）。</p>
+
+<h3>實作要點</h3>
+<p><strong>LangChain 做法</strong>（書中範例）：用 <code>ChatPromptTemplate</code> 定義分類提示，接 <code>StrOutputParser</code> 取得標籤字串，再透過 <code>RunnableBranch</code> 依標籤值將原始輸入轉發給對應的處理函式。整條流程組合成單一 <code>coordinator_agent</code> 可直接 <code>invoke</code>。關鍵在 <code>RunnableBranch</code> 的條件寫法——每個分支是一個 lambda，比對決策字串後執行對應的 <code>RunnablePassthrough</code>。</p>
+<p><strong>Google ADK 做法</strong>（書中範例）：路由邏輯不用 <code>RunnableBranch</code> 而是框架的「自動流(Auto-Flow)」機制。將 <code>booking_handler</code>、<code>info_handler</code> 各自包成 <code>FunctionTool</code>，再掛到各自的 <code>Agent</code> 實例（<code>Booker</code>、<code>Info</code>）；頂層 <code>Coordinator</code> 的 <code>sub_agents</code> 欄位列出這兩個子代理人，ADK 就會根據模型理解的意圖自動決定委派給哪個子代理人，開發者不需手動寫分派條件。執行時用 <code>InMemoryRunner</code> 建立執行環境，透過非同步的 <code>runner.run</code> 迭代事件直到取得最終回應。</p>
+<p><strong>兩者核心差異</strong>：LangChain / LangGraph 以狀態圖(state graph)顯式定義節點與邊，路由條件一覽無遺，適合路由邏輯複雜、需要視覺化追蹤的多步驟系統；Google ADK 把路由決策委給框架的 Auto-Flow，程式碼更精簡，但路由行為的可控度相對低，適合工具集定義清晰、意圖邊界明確的場景。</p>
+
+<h3>適用場景與取捨</h3>
+<ul>
+  <li><strong>客服與虛擬助理</strong>：按意圖（查帳戶、技術問題、退換貨）分派到不同子系統，避免單一提示處理所有分支。</li>
+  <li><strong>文件與資料管線</strong>：郵件、工單、API payload 依內容或格式路由到對應轉換流程或優先序列。</li>
+  <li><strong>多專家代理人系統</strong>：搜尋代理人、摘要代理人、分析代理人各司其職，路由器擔任任務分派員。</li>
+  <li><strong>AI 程式碼助理</strong>：先辨識程式語言與使用者意圖（除錯、解釋、翻譯），再交給對應的專用工具。</li>
+</ul>
+<p>取捨重點：引入 LLM 作為路由器會增加每次請求的延遲與費用；規則式或分類器路由速度快但維護成本隨類別增加而上升；嵌入向量路由語意最靈活但需管理向量索引。選擇方式應依請求量、類別邊界清晰度與可接受延遲共同決定。</p>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch3">
+      <header class="ch-head">
+        <span class="ch-badge">3</span>
+        <div class="ch-titles">
+          <h3>平行化</h3>
+          <p class="ch-sub">辨識工作流中無資料依賴的子任務，同時發出再匯聚，以重疊等待時間取代累加等待時間。</p>
+        </div>
+        <span class="ch-pages">15 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">平行化(Parallelization)模式的核心前提是：工作流中凡彼此不存在資料依賴的子任務，都沒有理由排隊等待。本章從這個前提出發，系統說明如何辨識可並發的任務邊界、主流框架提供的構件，以及引入並發後必須承擔的額外複雜度。</p>
+
+<h3>這個模式是什麼</h3>
+<p>平行化(Parallelization)是一種讓代理人工作流中多個獨立步驟同時執行的架構模式。與提示鏈(Prompt Chaining)的嚴格順序、路由(Routing)的條件分岐不同，平行化針對的是「多個步驟互不依賴輸出、卻都需要完成才能繼續」的情境。完成後通常匯聚到一個合併(Synthesis)步驟，由後續任務消費所有並發結果。</p>
+
+<h3>解決什麼問題</h3>
+<p>純順序執行的總耗時是所有子任務耗時之和。當子任務涉及外部 I/O——呼叫多支 API、查詢多個資料庫、對多個資料分塊跑推論——等待時間會線性疊加，造成端到端延遲顯著高於任何單一步驟。平行化將不相依的子任務同時發出，讓等待時間重疊而非累加，總耗時趨近於最慢那條路徑，而非所有路徑的總和。</p>
+
+<h3>怎麼運作</h3>
+<p>基本結構是「扇出(fan-out)→並發執行→扇入(fan-in)」：</p>
+<ul>
+  <li>分析工作流，找出彼此無輸出依賴的任務群組</li>
+  <li>以並發原語同時發起這些任務</li>
+  <li>等所有並發分支完成後，將結果傳入下游合併節點</li>
+</ul>
+<p>Python 層面，<code>asyncio</code> 提供的是協作式並發(Cooperative Concurrency)而非真正的多執行緒平行，底層仍受 Python 全域直譯器鎖(GIL)限制。它透過事件迴圈在各任務等待 I/O 時切換執行權，對以網路等待為主的代理人任務仍能帶來接近真正平行的效益。</p>
+
+<h3>實作要點</h3>
+<p><strong>LangChain / LCEL</strong>：使用 <code>RunnableParallel</code> 將多個獨立的 <code>Runnable</code> 包成一個字典結構，LCEL 執行時會同時呼叫各分支。需要把原始輸入穿透到後續步驟時，搭配 <code>RunnablePassthrough</code>。整條管線用 <code>|</code> 接合：先是 <code>RunnableParallel</code> 的並發區塊，再接合成的提示模板，最後經語言模型與 <code>StrOutputParser</code> 輸出。呼叫入口用 <code>ainvoke</code> 加上 <code>asyncio.run</code> 驅動非同步執行。</p>
+<p><strong>Google ADK</strong>：提供原生的 <code>ParallelAgent</code> 與 <code>SequentialAgent</code> 構件。每個子代理(Sub-agent)是一個 <code>LlmAgent</code>，透過 <code>output_key</code> 將結果寫入共用的 Session State；<code>ParallelAgent</code> 負責同時啟動所有子代理並等待全部完成；後續的合成代理(Synthesis Agent)從 Session State 讀取各分支結果；最外層用 <code>SequentialAgent</code> 把「並發研究→合成報告」串成有序管線，並設為 <code>root_agent</code> 作為系統入口。書中範例以三個氣候主題研究員(可再生能源、電動車、碳捕捉)並發查詢 Google Search，再由合成代理整合成結構化報告，具體示範了這套分工。</p>
+<p>不論哪個框架，合成步驟的提示設計都需要明確限制模型「只能依據傳入的並發結果作答，不得自行補充外部知識」，否則合併步驟容易引入幻覺(Hallucination)。</p>
+
+<h3>適用場景與取捨</h3>
+<p>適合平行化的典型場景：</p>
+<ul>
+  <li>資訊蒐集：同時對多個來源發出搜尋或 API 請求（公司新聞、股價、社群提及）</li>
+  <li>多維度分析：對同一批資料同時跑情感分析、關鍵詞萃取、分類</li>
+  <li>多模態處理：對同一份輸入的文字與圖像部分分別並發分析</li>
+  <li>內容生成：同時生成標題、正文、呼籲行動文案等不相依的片段</li>
+  <li>驗證檢查：對使用者輸入同時做格式驗證、資料庫比對、違規偵測</li>
+  <li>A/B 選項生成：以不同提示或模型參數同時產生多個候選，事後擇優</li>
+</ul>
+<p>取捨方面，本章特別點出：引入並發會顯著增加設計、偵錯與日誌紀錄的複雜度。並發流程中的錯誤較難追蹤，Race Condition 或部分失敗的處理需要額外設計。此外，若子任務之間存在隱性的資料依賴，強行並發會導致結果不一致，因此任務邊界分析是實施前不可省略的步驟。</p>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch4">
+      <header class="ch-head">
+        <span class="ch-badge">4</span>
+        <div class="ch-titles">
+          <h3>自我反思</h3>
+          <p class="ch-sub">透過生產者－批評者迴圈讓代理人迭代自我糾錯，以品質換取速度與成本。</p>
+        </div>
+        <span class="ch-pages">14 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">自我反思(Reflection)模式在代理人工作流程中引入一個回饋迴圈：代理人先產出初版結果，再針對該結果進行評估與批判，最後依批判意見重新產出更好的版本。相較於鏈接(Chaining)或路由(Routing)這類單向執行模式，反思模式賦予代理人自我糾錯的能力，將「單次輸出」提升為「迭代精煉」的過程。</p>
+
+<h3>這個模式是什麼</h3>
+<p>反思模式的核心概念是後設認知(meta-cognition)：代理人不只執行任務，還要審視自己的執行結果是否符合要求。這個評估步驟可以由代理人自身完成（自我反思），也可以由另一個專職批判的代理人來承擔。整個流程分為三個環節：</p>
+<ul>
+  <li>執行(Execution)：代理人依提示產出初版輸出。</li>
+  <li>評估與批判(Evaluation/Critique)：透過另一次 LLM 呼叫或規則集，檢查輸出的事實正確性、一致性、完整性或風格合規性。</li>
+  <li>精煉(Refinement)：根據批判意見產出改進版本，必要時重複迭代直到達到停止條件。</li>
+</ul>
+
+<h3>解決什麼問題</h3>
+<p>LLM 的初次輸出往往存在事實錯誤、邏輯缺漏或不符合複雜規格的問題，而標準的單次執行架構沒有內建的修正機制。反思模式解決的是「初版即最終版」這個預設假設，讓代理人系統具備辨識並改正自身錯誤的能力。</p>
+<p>此外，當代理人缺乏記憶(Memory)時，每一輪反思都是孤立事件；配合對話歷史記憶（參見第 8 章），反思則變成累積性過程，代理人能從過去的批判中學習，避免重複相同錯誤。反思也與目標監控（第 11 章）互補：目標提供評估基準，監控追蹤偏差，反思則作為糾正引擎將執行拉回正軌。</p>
+
+<h3>怎麼運作</h3>
+<p>最有效的實作形式是「生產者－批評者(Producer-Critic)」雙代理人模型，也稱為生成器－批評者(Generator-Critic)架構：</p>
+<ul>
+  <li><strong>生產者代理人(Producer Agent)</strong>：專注於生成初版內容，例如撰寫程式碼、草擬文章或製作計畫，不負責評估。</li>
+  <li><strong>批評者代理人(Critic Agent)</strong>：被賦予獨立的系統提示與角色（例如「你是資深軟體工程師」或「你是嚴謹的事實查核員」），僅負責找出問題、列出改進建議，不負責生成內容。</li>
+</ul>
+<p>分離關注點(separation of concerns)的關鍵價值在於避免「認知偏誤」：代理人審查自己的輸出時往往傾向認可，獨立的批評者則以全新視角檢視，能發現生產者忽略的缺陷。批評者的輸出再回傳給生產者，驅動下一輪精煉。</p>
+
+<h3>實作要點</h3>
+<p>書中以三種主流框架示範不同粒度的實作：</p>
+<ul>
+  <li><strong>LangChain + LCEL</strong>：以 <code>ChatPromptTemplate</code> 分別定義生成提示與 <code>reflector_prompt</code>，在 Python 迴圈中維護 <code>message_history</code>，每輪將前一版程式碼與批判意見一併送入 LLM。停止條件是批評者回傳固定字串 <code>CODE_IS_PERFECT</code> 或達到最大迭代次數（示範設為 3 次）。LCEL 本身適合示範單輪反思；若需要真正有狀態的多輪迭代，應改用 <code>LangGraph</code>。</li>
+  <li><strong>Google ADK</strong>：以 <code>LlmAgent</code> 定義 <code>DraftWriter</code>（生產者）與 <code>FactChecker</code>（批評者），兩者透過 <code>output_key</code> 在共享狀態中傳遞 <code>draft_text</code> 與 <code>review_output</code>，再用 <code>SequentialAgent</code> 保證執行順序。若需迭代版本，ADK 的 <code>LoopAgent</code> 可直接承擔。</li>
+  <li><strong>Crew.AI</strong>：書中提及可在 Crew.AI 鏈中實作單步反思，細節留待其他章節展開。</li>
+</ul>
+<p>無論使用哪種框架，對話歷史的管理都是核心挑戰：每輪迭代都會擴充上下文視窗，累積的 token 數可能觸及模型限制或造成 API 限流。</p>
+
+<h3>適用場景與取捨</h3>
+<p>反思模式適合的場景：</p>
+<ul>
+  <li>程式碼生成與除錯：初版程式碼經靜態分析或測試後，依批判意見修正邏輯錯誤與邊界條件處理。</li>
+  <li>長篇內容撰寫：部落格文章、行銷文案等需要反覆打磨語氣、流暢度與準確性的輸出。</li>
+  <li>複雜問題推理：多步驟邏輯謎題或規劃任務，每個中間步驟都需要驗證是否朝目標前進。</li>
+  <li>摘要與資訊整合：初版摘要與原文關鍵點比對後補充遺漏或修正失真。</li>
+  <li>對話式代理人：回顧對話歷史確保回應連貫、避免誤解。</li>
+</ul>
+<p>主要取捨：反思的迭代本質會帶來更高的延遲與 API 費用，每輪精煉都需要一次或多次額外的 LLM 呼叫，因此不適合對時間敏感的應用場景。上下文視窗隨迭代次數線性增長，也增加超出限制的風險。原則是：當輸出品質、準確度比速度更重要時才啟用此模式；對時效優先的任務則應保持單次執行。</p>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch5">
+      <header class="ch-head">
+        <span class="ch-badge">5</span>
+        <div class="ch-titles">
+          <h3>工具使用</h3>
+          <p class="ch-sub">透過函數呼叫讓 LLM 決策、框架代為執行，突破靜態知識限制以存取外部系統與觸發真實動作。</p>
+        </div>
+        <span class="ch-pages">21 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">工具使用(Tool Use)模式讓大型語言模型突破訓練資料的靜態邊界，透過函數呼叫(Function Calling)機制與外部 API、資料庫、服務及程式執行環境互動，是從「文字生成器」升級為「能行動的代理人」的核心手段。</p>
+
+<h3>這個模式是什麼</h3>
+<p>工具使用模式的本質是在語言模型的推理迴路中插入一個外部執行層。模型本身不直接呼叫 API，而是輸出一份結構化的呼叫規格（通常是 JSON），由外層的協調框架代為執行，再把結果餵回模型。書中特別區分「函數呼叫(Function Calling)」與更廣義的「工具呼叫(Tool Calling)」：前者指呼叫具體的程式函數，後者涵蓋複雜 API、資料庫查詢，乃至把任務委派給另一個專用代理人。</p>
+
+<h3>解決什麼問題</h3>
+<p>語言模型有兩個根本限制：知識截止日期使它無法存取即時資訊，以及無法對外部系統產生副作用。工具使用模式同時解決這兩點：</p>
+<ul>
+  <li>即時資訊存取：天氣、股價、新聞等訓練資料不包含的動態資料</li>
+  <li>精確計算與程式執行：語言模型的機率生成不適合做算術，需要確定性的計算環境</li>
+  <li>私有資料查詢：公司內部資料庫或企業搜尋索引</li>
+  <li>觸發真實世界動作：寄信、控制智慧家居設備、呼叫支付 API</li>
+</ul>
+
+<h3>怎麼運作</h3>
+<p>流程分六步：一、向模型描述可用工具（名稱、用途、參數型別）；二、模型依使用者的請求決定是否需要呼叫工具；三、若需要，模型輸出含工具名稱與參數值的 JSON；四、協調層攔截此 JSON 並實際執行對應函數；五、把執行結果作為上下文還給模型；六、模型根據結果產生最終回覆，或決定繼續呼叫下一個工具。整個過程中模型只負責決策與推理，實際 I/O 由框架處理。</p>
+
+<h3>實作要點</h3>
+<p>書中展示三個框架的實作，各有側重：</p>
+<ul>
+  <li><strong>LangChain</strong>：以 <code>@langchain_tool</code> 裝飾器定義工具函數，docstring 即為模型看到的工具說明，<code>create_tool_calling_agent</code> 把模型、工具清單與 prompt 組合成代理人，<code>AgentExecutor</code> 負責執行迴路。Prompt 模板必須包含 <code>{agent_scratchpad}</code> 佔位符，讓代理人記錄中間步驟。</li>
+  <li><strong>CrewAI</strong>：以 <code>@tool</code> 裝飾器定義工具，工具應回傳原始資料並在找不到資料時 <code>raise ValueError</code>，讓代理人自行決策後續行動，而非把錯誤以字串回傳讓模型混淆。代理人透過 <code>Agent</code>、<code>Task</code>、<code>Crew</code> 三層結構組裝，以 <code>kickoff()</code> 啟動。</li>
+  <li><strong>Google ADK</strong>：提供多種預建工具，省去自行實作的成本。<code>google_search</code> 直接接上 Google 搜尋；<code>BuiltInCodeExecutor</code> 給 <code>LlmAgent</code> 一個沙箱 Python 直譯器，讓模型寫程式碼來回答數學或資料處理問題；<code>VSearchAgent</code> 對接 Vertex AI Search 資料存放區，回應還附帶來源歸因(grounding metadata)。此外，Vertex Extensions 是企業級 API 包裝層，與函數呼叫的關鍵差異在於：Extensions 由 Vertex AI 自動執行，函數呼叫則需客戶端手動執行。</li>
+</ul>
+<p>工具的說明文字(docstring)品質直接影響模型是否能正確判斷呼叫時機與參數，這是實作中最容易被低估的環節。工具定義清晰、邊界明確，錯誤呼叫率才能降低。</p>
+
+<h3>適用場景與取捨</h3>
+<p>工具使用模式幾乎是所有「需要走出 LLM 內部知識」場景的預設選擇，包括：即時資訊查詢、私有資料庫存取、精確計算、程式碼執行、外部服務觸發。主要取捨點如下：</p>
+<ul>
+  <li>延遲增加：每次工具呼叫都是一次額外的網路或計算往返，鏈式多工具呼叫會線性疊加延遲</li>
+  <li>錯誤傳播：工具回傳錯誤或不預期格式時，模型可能繼續產生看似合理但基於錯誤前提的回覆，需要在工具層做防禦性驗證</li>
+  <li>工具爆炸問題：工具數量過多會稀釋模型的注意力，選擇正確工具的準確率下降，需要動態工具篩選或分層代理架構</li>
+  <li>Vertex Extensions 相較函數呼叫提供更強的企業控制與安全保障，但以彈性換取治理，適合對資料隱私與合規有嚴格要求的場景</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch6">
+      <header class="ch-head">
+        <span class="ch-badge">6</span>
+        <div class="ch-titles">
+          <h3>規劃</h3>
+          <p class="ch-sub">規劃模式讓代理人在執行期動態分解目標、迭代調整步驟，將高層次意圖轉化為可執行序列。</p>
+        </div>
+        <span class="ch-pages">13 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">規劃模式(Planning Pattern)讓代理人從「被動執行指令」升級為「主動推導執行序列」。核心差異在於：目標已知，但達成路徑必須在執行期動態生成，而非事前寫死。</p>
+
+<h3>這個模式是什麼</h3>
+<p>規劃模式要求代理人在執行任何動作之前，先將高層次目標分解為有序的子步驟，並在過程中依據新資訊調整計畫。這與固定工作流程的本質差異在於「how 是否已知」：若解法明確且可重複，硬編碼工作流程更可靠；若解法需要在執行期探索，才值得引入規劃代理人。</p>
+
+<h3>解決什麼問題</h3>
+<p>多步驟任務存在兩類難題：一是步驟間存在資料或狀態依賴，無法平行執行；二是中途可能遇到無法預見的障礙（例如場地已滿、資料缺口）。純粹的反應式代理人在第一個失敗點就會卡死或回傳錯誤結果。規劃模式透過持續的「感知—評估—修訂計畫」循環，讓代理人在遇到新約束時重新制訂路徑，而不是直接失敗。</p>
+<p>適用場景的判斷基準：</p>
+<ul>
+  <li>任務包含多個相互依賴的操作（例如新人入職流程：建帳號 → 分配訓練模組 → 跨部門協調）</li>
+  <li>執行期間會取得新資訊，且這些資訊可能改變後續步驟</li>
+  <li>最終產出需要整合來自多個來源或工具的結果</li>
+</ul>
+
+<h3>怎麼運作</h3>
+<p>基本流程分三階段：</p>
+<ul>
+  <li><strong>分解(Decomposition)</strong>：大型語言模型(LLM)根據目標與初始狀態，生成一份有序的子任務清單，各子任務對應一個可執行的工具呼叫或推理步驟。</li>
+  <li><strong>執行(Execution)</strong>：代理人依序執行子任務，每次執行後更新狀態。若某步驟失敗或回傳非預期結果，進入重規劃流程。</li>
+  <li><strong>調適(Adaptation)</strong>：代理人將新約束納入考量，重新評估剩餘步驟，修訂計畫後繼續。這個迭代能力是規劃模式的核心價值所在。</li>
+</ul>
+<p>大型語言模型在規劃中的具體貢獻是：憑藉預訓練知識推測「合理的執行順序」，並在自然語言層面理解步驟間的語意依賴，而不需要明確編寫依賴圖。</p>
+
+<h3>實作要點</h3>
+<p>原文示範了三種實作路徑：</p>
+<ul>
+  <li><strong>CrewAI</strong>：以 <code>Agent</code>、<code>Task</code>、<code>Crew</code> 三個物件組合。<code>Task</code> 的 <code>description</code> 欄位明確要求代理人先產出子計畫再執行，<code>expected_output</code> 強制輸出格式包含「Plan」與「Summary」兩個獨立區塊。<code>Process.sequential</code> 保證任務按順序跑。這種做法將規劃行為寫進提示工程，而非框架層。</li>
+  <li><strong>Google Gemini Deep Research</strong>：屬於平台層實作，使用者提交研究問題後，系統先把問題拆解為多點研究計畫並讓使用者審閱修改，確認後才啟動非同步的迭代搜尋與分析管道。系統能主動識別知識缺口、交叉驗證資料點，並整合使用者上傳的私有文件。最終報告含引用來源，支援互動式驗證。</li>
+  <li><strong>OpenAI Deep Research API</strong>：透過 <code>client.responses.create</code> 端點呼叫 <code>o3-deep-research</code> 或 <code>o4-mini-deep-research</code> 模型，傳入 <code>web_search_preview</code> 工具授權搜尋。與 ChatGPT 介面不同的是，API 回傳完整的中間步驟：推理摘要(<code>reasoning</code>)、實際執行的搜尋查詢(<code>web_search_call</code>)、程式碼執行記錄(<code>code_interpreter_call</code>)，以及帶有字元位置的行內引用(<code>annotations</code>)。支援模型脈絡協定(Model Context Protocol, MCP)接入私有知識庫。</li>
+</ul>
+
+<h3>適用場景與取捨</h3>
+<p>規劃模式最適合以下場景：複雜研究報告生成、多系統流程自動化（如員工入職）、競爭對手分析、學術文獻回顧。共同特徵是：最終輸出需要整合多個來源，且中途資訊會影響後續搜尋方向。</p>
+<p>主要取捨：</p>
+<ul>
+  <li><strong>靈活性 vs. 可預測性</strong>：動態規劃允許代理人自行決定路徑，增加不可預測風險。對合規敏感或輸出格式嚴格的場景，固定工作流程仍優先。</li>
+  <li><strong>延遲成本</strong>：規劃本身消耗額外推理 token，迭代搜尋更會拉長總執行時間。OpenAI 提供 <code>o4-mini-deep-research</code> 作為低延遲替代，代價是合成品質下降。</li>
+  <li><strong>可觀測性</strong>：CrewAI 的 <code>verbose=True</code> 與 OpenAI API 的中間步驟回傳，都是為了讓開發者能偵錯計畫失敗點。不具備這類可觀測性的黑盒規劃系統，在生產環境中風險較高。</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch7">
+      <header class="ch-head">
+        <span class="ch-badge">7</span>
+        <div class="ch-titles">
+          <h3>多代理協作</h3>
+          <p class="ch-sub">將複雜任務拆給多個專職代理協作，以分工、通訊協定與拓撲結構突破單一代理的能力上限。</p>
+        </div>
+        <span class="ch-pages">19 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">多代理協作(Multi-Agent Collaboration)模式的核心前提是：單一代理的能力上限由其角色範圍與工具集決定，面對跨領域或多階段任務時必然出現瓶頸。解法是將系統拆解為多個專職代理的協作網絡，讓分工與通訊機制共同承擔複雜度，而非把複雜度壓在同一個代理上。</p>
+
+<h3>這個模式是什麼</h3>
+<p>多代理協作模式將一個高層目標拆解為若干子問題，每個子問題交給具備相應工具或推理能力的專職代理處理，各代理透過標準化通訊協定交換資料、委派子任務、協調行動，最終產出整合結果。整個系統的韌性也高於單一代理：某個代理失效不必然導致整個流程崩潰。</p>
+
+<h3>解決什麼問題</h3>
+<p>單體代理架構(monolithic agent architecture)面臨三個結構性限制：</p>
+<ul>
+  <li>工具與知識範圍有限，無法同時處理異質領域（例如資料檢索、統計分析、報告撰寫）</li>
+  <li>無法水平擴展：任務量增加只能靠單一代理承擔，形成瓶頸</li>
+  <li>缺乏獨立審查機制，容易累積推理錯誤或幻覺(hallucination)而未被攔截</li>
+</ul>
+
+<h3>怎麼運作</h3>
+<p>原書列出六種協作形式，涵蓋從最簡單到最複雜的拓撲結構：</p>
+<ul>
+  <li><strong>順序交接(Sequential Handoffs)</strong>：代理A完成後將輸出傳給代理B，形成流水線。適合有明確先後依賴的任務。</li>
+  <li><strong>平行處理(Parallel Processing)</strong>：多個代理同時處理不同子問題，最後彙整結果，縮短整體耗時。</li>
+  <li><strong>辯論與共識(Debate and Consensus)</strong>：持有不同資訊視角的代理相互論辯，收斂出更可靠的決策，降低單一觀點的偏差。</li>
+  <li><strong>階層結構(Hierarchical)</strong>：上層督導代理(supervisor)分派任務給下層工作代理，可多層嵌套，適合問題本身能遞迴分解的場景。</li>
+  <li><strong>專家團隊(Expert Teams)</strong>：不同領域的專家代理協力產出，例如研究員、寫手、編輯分別負責各自擅長的環節。</li>
+  <li><strong>批評者-審查者(Critic-Reviewer)</strong>：一組代理生成初稿，另一組代理從政策合規、安全性、邏輯正確性等維度審查，原始代理再依回饋修訂。此形式對程式碼生成、研究寫作、倫理對齊特別有效，能顯著降低幻覺與錯誤率。</li>
+</ul>
+<p>通訊結構上，原書歸納六種拓撲：單一代理(Single)、對等網路(Network)、督導者(Supervisor)、督導者作為工具(Supervisor as a Tool)、階層(Hierarchical)、自訂(Custom)。實務上選擇哪種拓撲，取決於任務複雜度、代理數量、對韌性的要求，以及可接受的通訊開銷。</p>
+
+<h3>實作要點</h3>
+<p>原書使用三個框架展示具體實作，各有側重：</p>
+<ul>
+  <li><strong>Crew AI</strong>：以 <code>Agent</code>、<code>Task</code>、<code>Crew</code>、<code>Process</code> 四個核心物件組裝流水線。每個 <code>Agent</code> 有 <code>role</code>、<code>goal</code>、<code>backstory</code>；每個 <code>Task</code> 可宣告 <code>context</code> 引用前序任務輸出；<code>Crew</code> 以 <code>Process.sequential</code> 串接執行順序，最後呼叫 <code>kickoff()</code> 啟動。語言模型透過 <code>ChatGoogleGenerativeAI</code> 注入，範例用 <code>gemini-2.0-flash</code>。</li>
+  <li><strong>Google ADK — 階層式</strong>：用 <code>LlmAgent</code> 加上繼承 <code>BaseAgent</code> 的自訂代理組成父子關係；父代理透過 <code>sub_agents</code> 參數宣告子代理，ADK 框架自動建立 <code>parent_agent</code> 反向引用。協調邏輯寫在父代理的 <code>instruction</code> 裡，指示何時委派給哪個子代理。</li>
+  <li><strong>Google ADK — 迭代式</strong>：<code>LoopAgent</code> 搭配條件檢查代理實現迴圈。子代理依序執行，條件代理讀取 session state 中的 <code>status</code> 欄位，若條件達成則透過 <code>EventActions(escalate=True)</code> 中止迴圈；否則繼續下一輪，最多執行 <code>max_iterations</code> 次。</li>
+  <li><strong>Google ADK — 順序與平行</strong>：<code>SequentialAgent</code> 用 <code>output_key</code> 將前一個代理的輸出存入 session state，後續代理在 <code>instruction</code> 中讀取對應欄位。<code>ParallelAgent</code> 讓多個子代理同時執行，各自以 <code>output_key</code> 寫入 session state 不同欄位，互不阻塞。</li>
+  <li><strong>Google ADK — 代理作為工具(Agent as a Tool)</strong>：<code>AgentTool</code> 把一個代理包裝成函式介面，讓上層代理可以像呼叫普通工具一樣呼叫下層代理，實現多層代理的能力複用，而不需要暴露下層代理的完整生命週期。</li>
+</ul>
+
+<h3>適用場景與取捨</h3>
+<p>適用條件：任務能被拆解為獨立或弱依賴的子問題、各子問題需要不同工具或知識、整體複雜度超過單一代理的上限，或流程中存在需要獨立審查的環節。典型場景包括複雜研究報告、軟體開發流水線（需求分析→程式生成→測試→文件）、金融分析、客服升級路由、供應鏈優化。</p>
+<p>主要取捨：</p>
+<ul>
+  <li>督導者模式引入單點失效風險，督導者本身成為瓶頸；對等網路模式韌性較高但協調開銷難以控制。</li>
+  <li>代理數量增加會放大通訊延遲與 token 消耗，不應無限拆分。</li>
+  <li>跨代理的共享本體(ontology)與狀態管理是設計難點；Google ADK 以 session state 作為共享記憶體，Crew AI 以 task context 傳遞輸出，兩者各有適用的一致性保證範圍。</li>
+  <li>批評者-審查者模式顯著提升品質，但會使總執行輪次翻倍，需在品質需求與延遲之間權衡。</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article></section><section class="part" id="part2">
+    <div class="part-head">
+      <span class="part-no">Part 2</span>
+      <h2>狀態、記憶與適應</h2>
+      <p class="part-desc">讓代理跨回合記得事情、會學習進步、能接外部上下文、並盯住自己的目標。</p>
+    </div><article class="chapter" id="ch8">
+      <header class="ch-head">
+        <span class="ch-badge">8</span>
+        <div class="ch-titles">
+          <h3>記憶管理</h3>
+          <p class="ch-sub">以短期脈絡視窗與長期向量資料庫的雙層架構，賦予代理跨會話記憶與個人化能力。</p>
+        </div>
+        <span class="ch-pages">22 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">記憶管理(Memory Management)是讓智能代理(Intelligent Agent)從無狀態的單輪問答躍升為具備連續性、個人化能力的關鍵模式。沒有記憶機制，代理每次互動都是白紙，無法追蹤多步驟任務的進度，也無法從過去的成功或失敗中調整行為。</p>
+
+<h3>這個模式是什麼</h3>
+<p>記憶管理模式將代理的資訊保留能力拆分為兩個層次：短期記憶(Short-Term Memory)與長期記憶(Long-Term Memory)。前者侷限於單次對話的脈絡視窗(Context Window)，後者則透過外部儲存跨會話持久化。這個模式並不是單一技術選擇，而是一組設計決策的組合，決定「哪些資訊要留下、留多久、用什麼方式取回」。</p>
+
+<h3>解決什麼問題</h3>
+<p>大型語言模型(Large Language Model, LLM)本身是無狀態的：每次推論只看當前輸入，沒有內建的跨輪持久化。這造成三個現實問題：</p>
+<ul>
+  <li>對話連貫性斷裂：代理無法記得使用者剛才說的前提條件。</li>
+  <li>多步驟任務失憶：執行到第五步時，前三步的中間結果已不在視窗內。</li>
+  <li>無法個人化：每次互動對代理而言都是陌生使用者，無法根據歷史偏好調整回應。</li>
+</ul>
+<p>即使使用擁有超長脈絡視窗的模型，問題也只是被延後：視窗仍有上限，且每次推論都要重新處理全部歷史，成本隨長度線性成長。因此需要獨立的外部記憶層。</p>
+
+<h3>怎麼運作：短期 vs 長期記憶</h3>
+<p>短期記憶的載體是當前的脈絡視窗，包含本輪的對話歷史、工具呼叫結果與代理的反思。它是易失性的：會話結束後資料消失。管理短期記憶的核心策略是控制哪些資訊進入視窗——可對舊段落進行摘要、只保留關鍵事件，或標記優先級較高的片段。</p>
+<p>長期記憶的載體是外部資料庫，最常見的是向量資料庫(Vector Database)。資料以數值向量形式儲存，代理透過語意相似度搜尋(Semantic Search)取回最相關的片段，而非依賴精確關鍵字比對。取回的內容會被注入當前脈絡，讓代理在當下可以使用歷史知識。長期記憶進一步細分為三種人類記憶類比：</p>
+<ul>
+  <li>語意記憶(Semantic Memory)：儲存事實與使用者偏好，例如「使用者喜好簡短直接的回應」，以 JSON 文件或個別事實文件管理。</li>
+  <li>情節記憶(Episodic Memory)：儲存過去的互動事件，常以少樣本範例(Few-Shot Example)形式讓代理學習如何完成某類任務。</li>
+  <li>程序記憶(Procedural Memory)：儲存代理的行為規則，通常體現在系統提示(System Prompt)中。代理可透過「反思(Reflection)」機制，自動審視近期互動後修改自身提示，實現規則的自我演化。</li>
+</ul>
+
+<h3>實作要點</h3>
+<p><strong>Google ADK</strong> 將記憶管理拆解為三個明確元件：</p>
+<ul>
+  <li><code>Session</code>：代表單一對話執行緒，記錄所有事件(Event)與臨時狀態。</li>
+  <li><code>session.state</code>：鍵值對字典，作為對話的臨時工作區。鍵前綴決定資料的作用域：<code>user:</code> 跨所有會話綁定使用者、<code>app:</code> 全應用共享、<code>temp:</code> 僅當前回合有效。更新 state 必須透過 <code>EventActions.state_delta</code> 或 <code>LlmAgent</code> 的 <code>output_key</code> 參數，禁止直接修改字典——直接修改不會寫入事件歷史，也不會被持久化服務記錄。</li>
+  <li><code>MemoryService</code>：長期知識庫介面，提供 <code>add_session_to_memory</code> 與 <code>search_memory</code> 方法。測試用 <code>InMemoryMemoryService</code>，生產環境用 <code>VertexAiRagMemoryService</code>（串接 Vertex AI RAG 語料庫，支援語意搜尋與可擴展持久化）。</li>
+</ul>
+<p>ADK 的 <code>SessionService</code> 亦有三種實作：<code>InMemorySessionService</code> 適用於本地測試；<code>DatabaseSessionService</code> 透過 SQLAlchemy 連接自管資料庫；<code>VertexAiSessionService</code> 使用 Google Cloud 的 Reasoning Engine 基礎設施。</p>
+<p>Vertex AI Agent Engine 另提供 <strong>Memory Bank</strong> 受管服務，以 Gemini 模型非同步分析對話歷史、自動提取關鍵事實，依 <code>USER_ID</code> 與 <code>APP_NAME</code> 範圍化儲存，並在新會話開始時透過全量召回或相似度搜尋還原記憶。Memory Bank 除了與 Google ADK 原生整合，也支援透過直接 API 呼叫接入 LangGraph 與 CrewAI。</p>
+<p><strong>LangChain / LangGraph</strong> 提供不同抽象層次的記憶工具：</p>
+<ul>
+  <li><code>ChatMessageHistory</code>：手動管理對話歷史，適合需要直接控制記錄的場景。</li>
+  <li><code>ConversationBufferMemory</code>：自動將對話歷史注入提示，<code>memory_key</code> 對應提示變數名稱；對 Chat Model 應設 <code>return_messages=True</code> 回傳訊息物件列表而非純字串。</li>
+  <li>LangGraph 的 <code>BaseStore</code>（含 <code>InMemoryStore</code>）：以命名空間(Namespace)加鍵的階層結構儲存長期記憶文件，支援向量相似度搜尋；同時透過 checkpointer 機制持久化短期記憶，讓對話執行緒可隨時恢復。</li>
+</ul>
+
+<h3>適用場景與取捨</h3>
+<p>記憶管理模式適用於所有需要「超越單輪問答」的代理：多輪對話機器人、多步驟任務代理、個人化推薦系統、學習型自主代理，以及透過檢索增強生成(Retrieval-Augmented Generation, RAG)回答知識庫問題的系統。</p>
+<p>取捨面向如下：</p>
+<ul>
+  <li>短期記憶擴容（更長的脈絡視窗）可延緩外部記憶的需求，但每次推論成本隨長度增加，且仍無法跨會話持久化。</li>
+  <li>向量資料庫的語意搜尋依賴嵌入模型(Embedding Model)品質，召回結果的相關性受嵌入模型與相似度閾值設定影響，需要調校。</li>
+  <li>三種長期記憶類型（語意、情節、程序）可組合使用，但程序記憶的自我修改機制若缺乏約束，可能導致代理行為偏移，生產環境需加入審核或版本控管。</li>
+  <li>受管服務（如 Vertex AI Memory Bank）降低實作複雜度，但引入雲端依賴與供應商鎖定風險。</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch9">
+      <header class="ch-head">
+        <span class="ch-badge">9</span>
+        <div class="ch-titles">
+          <h3>學習與適應</h3>
+          <p class="ch-sub">透過強化學習、自我修改與演化演算法，讓代理人從固定邏輯進化為能自主改善行為的動態系統。</p>
+        </div>
+        <span class="ch-pages">13 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">本章核心命題：靜態代理人無法應對動態、不可預測的真實環境，必須透過學習與適應機制讓代理人從經驗中自主演化，而非靠人工持續重新調校。</p>
+
+<h3>這個模式是什麼</h3>
+<p>學習與適應(Learning and Adaptation)模式指代理人能根據新資料與互動經驗，自主修改其決策策略、知識表示或行為目標。作者將「學習」定義為內部參數或知識的更新，將「適應」定義為學習後可觀察到的行為改變。兩者合力使代理人從「遵從指令」進化為「隨時間變聰明」。</p>
+
+<h3>解決什麼問題</h3>
+<p>預先寫死的邏輯在部署後遇到設計者未預料的情境時會失效，且無法個人化。具體問題包括：</p>
+<ul>
+  <li>代理人面對訓練集以外的輸入時表現退化。</li>
+  <li>無法隨時間累積使用者偏好，導致互動品質停滯。</li>
+  <li>人工重新調校的成本隨環境變化頻率線性增長，無法規模化。</li>
+</ul>
+
+<h3>怎麼運作</h3>
+<p>本章涵蓋六條主要學習路徑，彼此可組合：</p>
+<ul>
+  <li><strong>強化學習(Reinforcement Learning, RL)</strong>：代理人透過嘗試動作、接收獎懲訊號來學習最優策略，適用於機器人控制與遊戲 AI。</li>
+  <li><strong>監督式學習(Supervised Learning)</strong>：從標記資料學習輸入到輸出的映射，適合分類、預測等結構化任務。</li>
+  <li><strong>非監督式學習(Unsupervised Learning)</strong>：在無標籤資料中發掘隱藏結構，用於環境建模與資料探索。</li>
+  <li><strong>少樣本/零樣本學習(Few-Shot/Zero-Shot Learning)</strong>：依賴大型語言模型(LLM)的泛化能力，僅需少量示例即可適應新任務。</li>
+  <li><strong>線上學習(Online Learning)</strong>：代理人在運行中持續更新知識，適應資料流隨時間漂移的場景。</li>
+  <li><strong>記憶式學習(Memory-Based Learning)</strong>：結合擷取增強生成(Retrieval Augmented Generation, RAG)維護解題知識庫，在遇到相似情境時直接套用已驗證的模式。</li>
+</ul>
+<p>演算法層面，本章重點介紹兩個對齊與優化演算法。近端策略優化(Proximal Policy Optimization, PPO)透過「裁切(clipping)」機制限制每次策略更新的幅度，形成一個安全信賴區間，避免訓練中因過激更新導致效能崩潰。直接偏好優化(Direct Preference Optimization, DPO)則跳過獨立獎勵模型的訓練步驟，直接用人類偏好比較資料更新 LLM 策略，規避 PPO 兩階段流程中獎勵模型被「鑽漏洞」的風險。</p>
+
+<h3>實作要點</h3>
+<p><strong>案例一：自我改進編碼代理人(Self-Improving Coding Agent, SICA)</strong></p>
+<p>SICA 由 Robeyns、Aitchison、Szummer 開發，其特殊性在於代理人自己修改自己的原始碼，而非由外部訓練流程調整參數。運作循環如下：</p>
+<ul>
+  <li>維護一份歷史版本封存庫(archive)，每個版本記錄基準測試(benchmark)成績，評分公式同時考量成功率、時間與運算成本。</li>
+  <li>每輪選出最高分版本執行下一輪自我修改，修改完再跑基準測試，結果存回封存庫，周而復始。</li>
+  <li>實際演化路徑：從基礎覆寫檔案 → Smart Editor（上下文感知編輯）→ Diff-Enhanced Smart Editor（差異比對 + 抽象語法樹(Abstract Syntax Tree, AST)解析）→ AST Symbol Locator → Hybrid Symbol Locator，每一步都是代理人自行發明的工具。</li>
+</ul>
+<p>架構上，SICA 以 Docker 容器隔離執行環境，配備非同步監控者(overseer) LLM 並行監看 callgraph 與事件流，偵測到迴圈或停滯時可介入中止。子代理人(sub-agent)群組負責拆解複雜任務並管理主代理人的上下文視窗(context window)長度。上下文結構分三層：系統提示定義目標與工具文件、核心提示包含當前問題與目錄地圖、助理訊息記錄推理步驟與工具呼叫結果。</p>
+
+<p><strong>案例二：AlphaEvolve 與 OpenEvolve</strong></p>
+<p>Google 的 AlphaEvolve 以 Gemini Flash 快速生成大量演算法候選，再由 Gemini Pro 深入分析與精煉，配合自動評分與演化框架反覆迭代。已驗證的實際效益包括：資料中心排程節省 0.7% 全球運算資源、Gemini 架構核心核心程式(kernel)提速 23%、FlashAttention GPU 指令最佳化達 32.5%，以及在矩陣乘法問題上超越已知解。OpenEvolve 是開源對應版本，支援整個程式碼檔案的演化（而非單一函式），相容 OpenAI API 規格的任意 LLM，並支援多目標最佳化與分散式評估，使用 <code>OpenEvolve</code> 函式庫呼叫 <code>evolve.run(iterations=N)</code> 即可啟動演化流程。</p>
+
+<h3>適用場景與取捨</h3>
+<p>適用場景：</p>
+<ul>
+  <li>環境持續變動（金融交易機器人、詐欺偵測、即時推薦系統）。</li>
+  <li>需要個人化且互動歷史較長的助理類應用。</li>
+  <li>自動化演算法研究，目標是在龐大解空間中搜尋人工難以枚舉的最優解。</li>
+  <li>代理人需自主維護工具庫，或其任務規格本身隨時間演化的場景。</li>
+</ul>
+<p>核心取捨：</p>
+<ul>
+  <li>PPO 穩定但訓練複雜度高；DPO 流程簡化但依賴高品質的偏好比較資料。</li>
+  <li>自我修改代理人（如 SICA）效果顯著，但對創新性的要求目前仍受 LLM 開放式生成能力限制，且必須透過容器沙盒嚴格隔離才能安全執行。</li>
+  <li>演化式方法（AlphaEvolve/OpenEvolve）需要可自動化的評估函式，無法用於評估標準模糊的主觀任務。</li>
+  <li>線上學習引入概念漂移(concept drift)的風險，需要監控機制防止代理人被惡意資料逐步誤導。</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch10">
+      <header class="ch-head">
+        <span class="ch-badge">10</span>
+        <div class="ch-titles">
+          <h3>模型上下文協定 (MCP)</h3>
+          <p class="ch-sub">MCP 是讓任何 LLM 透過標準化用戶端-伺服器協定動態發現並呼叫外部工具與資料的開放介面規範。</p>
+        </div>
+        <span class="ch-pages">16 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">模型上下文協定(Model Context Protocol, MCP)是 Anthropic 等機構推動的開放標準，定義大型語言模型(LLM)與外部系統之間的通訊契約。它的核心價值在於：過去每一組「模型＋工具」都需要各自撰寫整合程式碼，MCP 用單一協定取代這些一次性橋接，讓任何相容的用戶端都能使用任何相容的伺服器所提供的能力。</p>
+
+<h3>這個模式是什麼</h3>
+<p>MCP 為 LLM 提供一個標準化的「代理介面(agentic interface)」，允許模型在執行期動態發現並呼叫外部資源，而不必在訓練或部署時預先寫死整合細節。它把外部能力分成三類：資源(resources)是靜態資料（如資料庫記錄、文件）；工具(tools)是可執行的函式（如寄信、呼叫 API）；提示(prompts)是指引模型如何與前兩者互動的範本。這三類統一由 MCP 伺服器對外暴露，由 MCP 用戶端按需取用。</p>
+
+<h3>解決什麼問題</h3>
+<p>傳統的工具函式呼叫(tool function calling)是一對一、廠商各自定義的機制：模型知道哪些工具存在、怎麼呼叫，但這份知識被硬編碼進特定應用，換一個模型或工具就要重寫。MCP 把這個問題拉高一層，提供跨廠商的可組合性(composability)與可重用性(reusability)。遺留系統只需包上一層 MCP 相容介面，就能被任何支援 MCP 的模型呼叫，不必重寫底層邏輯。</p>
+<p>原文也點出兩個常見陷阱：其一，把舊 API 直接包進 MCP 而不改善其功能（例如只能逐筆回傳、缺乏過濾排序），會讓非確定性的代理效率低落；其二，若底層 API 回傳 PDF 而代理無法解析，MCP 本身不保證資料對代理友善，開發者必須確保資料格式（例如改回傳 Markdown）真正可被模型消化。</p>
+
+<h3>怎麼運作</h3>
+<p>MCP 採用主從式架構(client-server architecture)，互動流程分五步：</p>
+<ul>
+  <li><strong>發現(Discovery)</strong>：MCP 用戶端向伺服器查詢可用的工具、資源與提示清單。</li>
+  <li><strong>請求構成(Request Formulation)</strong>：LLM 決定要使用哪個工具，格式化請求並附上所需參數。</li>
+  <li><strong>用戶端傳送(Client Communication)</strong>：用戶端將請求以標準格式送往對應的伺服器。</li>
+  <li><strong>伺服器執行(Server Execution)</strong>：伺服器驗證用戶端身份、驗證請求後呼叫底層服務（如郵件 API、資料庫）。</li>
+  <li><strong>回應與情境更新(Response &amp; Context Update)</strong>：伺服器把執行結果回傳給用戶端，再交還給 LLM 更新其推理情境。</li>
+</ul>
+<p>傳輸層依部署位置分兩種：本地部署走 <code>JSON-RPC over STDIO</code> 做行程間通訊；遠端部署走 <code>Streamable HTTP</code> 或 <code>Server-Sent Events (SSE)</code>。伺服器可部署在本機（低延遲、適合敏感資料）或遠端（共享、可擴展）。</p>
+
+<h3>實作要點</h3>
+<p>書中以兩個框架示範具體實作：</p>
+<ul>
+  <li><strong>Google ADK(Agent Development Kit)</strong>：使用 <code>MCPToolset</code> 物件掛進 <code>LlmAgent</code> 的 <code>tools</code> 清單。連接本地 MCP 伺服器時用 <code>StdioServerParameters</code>，指定啟動指令（如 <code>npx</code> 執行社群提供的 Node.js MCP 伺服器套件，或 <code>python3</code>/<code>uvx</code> 執行 Python 伺服器）。連接遠端伺服器則改用 <code>HttpServerParameters</code>。可加 <code>tool_filter</code> 限制代理只能使用伺服器上的特定工具子集。</li>
+  <li><strong>FastMCP</strong>：高階 Python 框架，用裝飾器 <code>@mcp_server.tool</code> 把一般 Python 函式直接註冊為 MCP 工具。FastMCP 自動從函式的型別標記(type hints)與文件字串(docstring)產生 schema，省去手動撰寫介面規格的工作，並支援伺服器組合(server composition)與代理(proxying)等進階模式。</li>
+</ul>
+<p>安全層面需注意：MCP 實作必須包含身份驗證(authentication)與授權(authorization)，控制哪些用戶端可存取哪些伺服器及允許執行哪些操作。錯誤處理策略也需事先定義，讓 LLM 能理解失敗原因並嘗試替代方案。</p>
+
+<h3>適用場景與取捨</h3>
+<p>適合使用 MCP 的條件：系統需要與多種異質工具或資料來源互動；代理需要在不重新部署的情況下動態發現新能力；企業內有多個 LLM 或應用需要共用同一組外部服務；需要將遺留系統納入現代 AI 工作流程。</p>
+<p>應優先考慮直接工具函式呼叫的條件：應用功能固定、工具數量少、不需跨廠商互通，此時 MCP 的架構額外成本不划算。</p>
+<p>原文列出的應用範疇包含：資料庫查詢與更新、外部 API 呼叫（天氣、股價、CRM）、生成式媒體編排（Google 的 Imagen 圖像、Veo 影片、Chirp 3 HD 語音、Lyria 音樂）、物聯網(IoT)裝置控制、金融服務自動化，以及複雜多步驟工作流程的跨服務串接。MCP 本身不解決底層 API 設計不良的問題，也不保證資料格式對代理友善，這兩點是評估導入時最常被低估的風險。</p>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch11">
+      <header class="ch-head">
+        <span class="ch-badge">11</span>
+        <div class="ch-titles">
+          <h3>目標設定與監控</h3>
+          <p class="ch-sub">透過顯式目標定義與迭代回饋迴圈，將 AI 代理人從被動反應轉為主動目標導向的自律執行個體。</p>
+        </div>
+        <span class="ch-pages">13 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">目標設定與監控(Goal Setting and Monitoring)模式的核心主張是：AI 代理人若缺乏明確目標與自我評估機制，就只能被動反應，無法自主完成多步驟任務。此模式透過顯式定義目標、持續追蹤進度、形成回饋迴圈，將代理人從反應式系統提升為主動導向的執行個體。</p>
+
+<h3>這個模式是什麼</h3>
+<p>目標設定與監控是一種設計模式，要求代理人在啟動時接收一個或多個高層次目標，並在執行過程中持續衡量自身行為是否朝目標推進。目標須符合 SMART 原則：具體(Specific)、可衡量(Measurable)、可達成(Achievable)、相關(Relevant)、有時限(Time-bound)。監控不只觀察代理人的輸出，也觀察工具呼叫結果與環境狀態，任何偏差都會觸發重新規劃或升級處理。</p>
+
+<h3>解決什麼問題</h3>
+<p>沒有目標錨定的代理人面臨三個缺陷：第一，無法判斷當前行動是否有效；第二，遇到中間步驟失敗時不知道要如何補救或終止；第三，無法在任務層次上與其他代理人或人類協作，因為沒有共同的成功標準。此模式透過顯式的成功條件，讓代理人具備終止條件判斷能力，也讓多代理人協作時各方能以同一目標為溝通基準。</p>
+
+<h3>怎麼運作</h3>
+<p>運作流程分為三個持續循環的步驟：</p>
+<ul>
+  <li><strong>目標注入</strong>：在代理人指令(instruction)或初始提示中明確描述任務目標與衡量標準。</li>
+  <li><strong>執行與監控</strong>：代理人每完成一個子步驟，就將當前狀態與目標標準比對，記錄進度指標。</li>
+  <li><strong>回饋與重規劃</strong>：若監控結果顯示偏離目標（判斷為 <code>False</code>），代理人提取失敗原因並重新生成方案；若達成（判斷為 <code>True</code>）則停止迭代並輸出結果。</li>
+</ul>
+<p>迭代設有上限（如 <code>max_iterations = 5</code>）以防止無限循環。最終輸出附上元資料（用途說明、標頭注釋）後寫入檔案，提供可追溯的執行紀錄。</p>
+
+<h3>實作要點</h3>
+<p>原文以 LangChain(LangChain) + OpenAI GPT-4o 為範例，展示一個自動生成並自我修正 Python 程式碼的代理人。核心函式包含三個角色：<code>generate_prompt</code> 負責產生帶有前次程式碼與回饋的提示、<code>get_code_feedback</code> 請 LLM 擔任審查者輸出改進意見、<code>goals_met</code> 再呼叫一次 LLM 進行二元判斷（僅回傳 <code>True</code> 或 <code>False</code>）。</p>
+<p>書中也指出此單一代理人架構的關鍵風險：同一個 LLM 同時扮演「生產者」與「評審者」，容易形成自我認可偏差，導致品質不達標卻判為通過。改善方向是改用多代理人(multi-agent)架構，將職責分離：</p>
+<ul>
+  <li>程式設計代理人(Peer Programmer)：生成程式碼</li>
+  <li>審查代理人(Code Reviewer)：獨立評估品質</li>
+  <li>文件代理人(Documenter)：生成說明</li>
+  <li>測試代理人(Test Writer)：撰寫單元測試</li>
+  <li>提示優化代理人(Prompt Refiner)：調整與 LLM 的互動方式</li>
+</ul>
+<p>在 Google ADK(Google Agent Development Kit) 的實作脈絡中，目標通常透過代理人指令(agent instructions)傳遞，監控則依賴狀態管理(state management)與工具互動結果，而非額外的評估框架。</p>
+
+<h3>適用場景與取捨</h3>
+<p>適合使用此模式的場景：任務需要多步驟自主執行、環境狀態可能在執行中改變、需要明確的終止條件或成功驗收標準。典型例子包含客服自動化（解決計費問題）、個人化學習系統（追蹤學習進度）、專案管理助手（監控里程碑達成）、自動交易機器人（監控風險閾值）以及內容審核代理人（追蹤誤判率）。</p>
+<p>主要取捨有三點：</p>
+<ul>
+  <li><strong>目標歧義性</strong>：LLM 可能誤解目標的語意，產生幻覺並錯誤判斷為達成，導致低品質輸出被接受。</li>
+  <li><strong>迭代成本</strong>：每次迭代都消耗 API 呼叫，若上限設定過高或目標定義不清，成本會快速累積。</li>
+  <li><strong>監控深度不足</strong>：簡單的 True/False 監控無法捕捉部分達成或邊緣案例，生產環境需要更細粒度的評估指標，並搭配實際執行測試（而非純 LLM 自評）來校驗輸出品質。</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article></section><section class="part" id="part3">
+    <div class="part-head">
+      <span class="part-no">Part 3</span>
+      <h2>穩健性、人機協作與知識</h2>
+      <p class="part-desc">出錯時能復原、關鍵處交給人核可、需要事實時去外部知識庫檢索。</p>
+    </div><article class="chapter" id="ch12">
+      <header class="ch-head">
+        <span class="ch-badge">12</span>
+        <div class="ch-titles">
+          <h3>例外處理與復原</h3>
+          <p class="ch-sub">偵測、處理、復原三層機制，讓 AI 代理人在工具失敗與服務中斷時仍能持續運作。</p>
+        </div>
+        <span class="ch-pages">8 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">
+真實部署的 AI 代理人(AI agent)必然面對工具失敗、網路中斷、API 回傳錯誤碼、輸出格式不符預期等各類意外。若沒有系統性應對機制，任何單一失敗都可能讓任務全面中止。例外處理與復原(Exception Handling and Recovery)模式的核心主張是：可靠性不是偶然，而是設計的結果——必須在架構層預先規劃偵錯、處理、復原三個階段，才能讓代理人在不確定環境中維持持續運作。
+</p>
+
+<h3>這個模式是什麼</h3>
+<p>
+例外處理與復原模式是一套讓 AI 代理人具備容錯能力的設計方法，涵蓋三個層次：主動偵測潛在問題、以結構化策略回應錯誤、以及將系統恢復到穩定可運行的狀態。它不只是加幾行 <code>try/except</code>，而是把「如何面對失敗」視為與「如何完成任務」同等重要的設計目標。此模式有時會與反思(reflection)模式搭配：當初始嘗試失敗後，反思流程分析原因，以調整後的提示詞(prompt)或參數再次執行。
+</p>
+
+<h3>解決什麼問題</h3>
+<p>
+沒有例外處理機制的代理人本質上很脆弱——一個工具呼叫失敗、一個 API 回傳 <code>500</code>、一筆資料格式錯誤，都可能導致整個流程卡死或靜默失敗。這對客服機器人、自動交易系統、智慧家居自動化、批次資料處理等場景尤其危險：使用者得不到回應、交易紀錄不完整、設備狀態不明。更深層的問題是：如果代理人無法可預測地面對失敗，部署人員就無法信任它，遑論將其用於關鍵業務流程。
+</p>
+
+<h3>怎麼運作</h3>
+<p>模式分三個階段推進：</p>
+<ul>
+  <li><strong>錯誤偵測(error detection)：</strong>監測工具輸出是否符合預期格式、API 回應碼是否正常（<code>404</code>、<code>500</code>）、回應時間是否逾時，或由外部監控系統主動偵測異常。</li>
+  <li><strong>錯誤處理(error handling)：</strong>依錯誤性質選擇對應策略。
+    <ul>
+      <li>日誌記錄(logging)：保留完整錯誤細節供事後診斷。</li>
+      <li>重試(retry)：對暫時性錯誤（如短暫網路抖動）以相同或微調參數重新嘗試。</li>
+      <li>降級回退(fallback)：切換至替代工具或較低精度的資料來源，維持部分功能。</li>
+      <li>優雅降級(graceful degradation)：無法全功能時仍提供最低限度的有用回應，而非直接報錯。</li>
+      <li>通知(notification)：將需要人工介入的情況升級通報給操作人員或其他代理人。</li>
+    </ul>
+  </li>
+  <li><strong>復原(recovery)：</strong>包括狀態回滾(state rollback)以撤銷錯誤造成的副作用、自我修正(self-correction)以調整計畫或參數避免重蹈覆轍，以及升級(escalation)將複雜問題交由人工或上層系統處理。</li>
+</ul>
+
+<h3>實作要點</h3>
+<p>
+書中以 Google ADK(Google Agent Development Kit) 示範一個三層式位置查詢系統：<code>SequentialAgent</code> 串接三個子代理人，第一個 <code>primary_handler</code> 呼叫高精度地理工具；若失敗，<code>fallback_handler</code> 讀取共享狀態中的旗標，改呼叫較粗粒度的備用工具；最後 <code>response_agent</code> 讀取結果狀態並向使用者呈現，若什麼都沒找到則道歉說明。關鍵設計決策有三點：
+</p>
+<ul>
+  <li>失敗旗標寫入共享 <code>state</code>，讓後續子代理人可以條件式決策，不需要直接耦合。</li>
+  <li><code>SequentialAgent</code> 保證執行順序，避免競態條件(race condition)。</li>
+  <li>最終呈現層（<code>response_agent</code>）不呼叫任何工具，只做推理與措辭，職責單一。</li>
+</ul>
+<p>
+LangChain 等其他框架亦常見類似實作模式，通常以鏈(chain)或圖(graph)節點的方式表達錯誤分流邏輯；核心原則相同——把「成功路徑」與「失敗路徑」在結構上分開，而非混在單一提示詞中靠模型自行判斷。
+</p>
+
+<h3>適用場景與取捨</h3>
+<p>
+凡是代理人被部署於動態、真實世界環境，且操作結果具有業務後果（金融交易、客服 SLA、工業自動化、批次資料處理），都應實作此模式。判斷是否引入的核心標準只有一個：<strong>失敗是否可接受、可被使用者容忍？</strong>如果答案是否，就必須實作。
+</p>
+<p>主要取捨：</p>
+<ul>
+  <li>增加架構複雜度：多層代理人、狀態傳遞、旗標設計都需要額外維護。</li>
+  <li>重試與降級可能掩蓋根本問題：若監控不足，系統靜默降級而操作人員沒有收到通知，問題會被埋沒。</li>
+  <li>狀態回滾的實作難度因任務性質差異很大：純讀取任務幾乎不需回滾，而涉及外部寫入（資料庫、API 呼叫、實體控制）的任務則需要仔細設計補償邏輯(compensating logic)。</li>
+  <li>升級機制本身需要配套（通知渠道、人工處理 SOP），否則「通知」只是把問題丟給沒有準備好的人，不算真正的復原。</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch13">
+      <header class="ch-head">
+        <span class="ch-badge">13</span>
+        <div class="ch-titles">
+          <h3>人在迴路</h3>
+          <p class="ch-sub">在高風險 AI 決策中，透過審核關卡與升級機制將人類判斷嵌入工作流程，換取可信度但犧牲規模。</p>
+        </div>
+        <span class="ch-pages">9 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">人在迴路(Human-in-the-Loop, HITL)是一種刻意將人類判斷嵌入 AI 工作流程的架構模式。它的前提是：在高風險、高模糊性的情境下，全自動 AI 的決策錯誤代價過高，必須由人類在特定節點介入，才能同時兼顧效能與可信度。</p>
+
+<h3>這個模式是什麼</h3>
+<p>HITL 的核心主張是「人機協作取代人機競爭」。AI 負責大量、重複、可量化的計算工作；人類保留對模糊判斷、倫理抉擇與例外情境的最終決策權。這不是功能退化，而是有意識的設計選擇：在 AI 尚不可靠的邊界上，把控制權交回給人。</p>
+<p>書中另外提到一個變體「人在迴路上方(Human-on-the-Loop)」——人類事先制定總體策略與規則，AI 在實時情境下自主執行，但不脫離人設的邊界。自動交易系統（人設倉位上限、AI 執行下單）與智慧客服路由（主管制定轉接規則、AI 即時判斷觸發）是典型例子，兩者差異在於人類介入的時機：前者是事中，後者是事前。</p>
+
+<h3>解決什麼問題</h3>
+<p>HITL 針對下列 AI 系統的固有缺陷：</p>
+<ul>
+  <li>缺乏常識推理與創意判斷，在脈絡模糊時容易誤判</li>
+  <li>沒有倫理自主性，無法可靠地處理涉及道德權衡的決策（如量刑、貸款核准）</li>
+  <li>全自動系統在高風險領域（金融、醫療、法律）一旦出錯，損失難以回滾</li>
+  <li>AI 模型需要高品質標記資料持續迭代，這個資料本身只有人類能可靠地生產</li>
+</ul>
+<p>金融機構的企業貸款審核、法院的量刑裁決，都是原文明確舉出的場景：AI 可以提供分析，但人類必須握有最終決定權，原因不只是技術限制，更是問責制度的要求。</p>
+
+<h3>怎麼運作</h3>
+<p>HITL 包含六個相互配合的機制：</p>
+<ul>
+  <li><strong>人工監督(Human Oversight)</strong>：透過日誌審閱或即時儀表板監控 AI 輸出，確認符合指引</li>
+  <li><strong>介入與修正(Intervention and Correction)</strong>：Agent 遭遇錯誤或模糊情境時，主動請求人類補充資訊或導正</li>
+  <li><strong>回饋學習(Human Feedback for Learning)</strong>：蒐集人類偏好，透過強化學習(Reinforcement Learning from Human Feedback, RLHF)等方式持續修正模型行為</li>
+  <li><strong>決策增強(Decision Augmentation)</strong>：AI 提供分析與建議，人類據此做最終裁決，而非全數外包給 AI</li>
+  <li><strong>人機協作(Human-Agent Collaboration)</strong>：例行資料處理由 Agent 執行，創意判斷或複雜談判由人類主導</li>
+  <li><strong>升級政策(Escalation Policies)</strong>：預先定義哪些條件觸發轉人工，確保 Agent 自主範圍外的情境有確定的出口</li>
+</ul>
+
+<h3>實作要點</h3>
+<p>原文以 Google ADK(Agent Development Kit) 為示範框架，展示一個技術支援 Agent 的骨架。幾個值得注意的設計決策：</p>
+<ul>
+  <li>Agent 配備三支工具：<code>troubleshoot_issue</code>、<code>create_ticket</code>、<code>escalate_to_human</code>，其中 <code>escalate_to_human</code> 是 HITL 的核心閘門，負責將複雜案件轉入人工隊列</li>
+  <li>透過 <code>CallbackContext</code> 回呼函式，在 LLM 呼叫前從 Agent 狀態(state)讀取客戶個人化資料（姓名、等級、購買記錄），以 system message 形式注入提示詞，讓升級流程也能帶著完整脈絡交接給人類</li>
+  <li>升級判斷由 Agent 指令(instruction)中的規則驅動，當基礎排查後問題仍未解決，Agent 自動呼叫 <code>escalate_to_human</code>，而非嘗試自行推斷邊界外的解答</li>
+  <li>LangChain 也提供類似的 HITL 工具，書中明確點名，代表此模式已是主流框架的標配能力</li>
+</ul>
+<p>個人化回呼(personalization callback)的設計說明了一個重要原則：升級不只是「把問題丟給人類」，還需要確保人類接手時擁有足夠的脈絡，否則升級本身的效益大打折扣。</p>
+
+<h3>適用場景與取捨</h3>
+<p>HITL 適用條件：</p>
+<ul>
+  <li>錯誤代價涉及安全、財務或倫理（醫療診斷、自動駕駛、金融詐欺偵測）</li>
+  <li>任務含高度模糊性，LLM 無法可靠判斷（內容審核、複雜客訴）</li>
+  <li>需要持續以人工標記資料改善模型（標注、生成式 AI 輸出精修）</li>
+</ul>
+<p>主要代價有三：</p>
+<ul>
+  <li><strong>規模瓶頸</strong>：人類無法處理百萬量級任務，高準確度與高吞吐量之間存在根本取捨，實務上通常需要混合模式（自動化處理大量案件，HITL 處理高風險子集）</li>
+  <li><strong>專家依賴</strong>：HITL 的效果取決於介入者的領域知識，一般人員無法替代具備專業判斷力的人類審核員；資料標注任務還需要額外訓練標注員，才能產出高品質訓練資料</li>
+  <li><strong>隱私複雜度</strong>：敏感資料在轉給人類審核前必須先完成匿名化，增加流程層次與合規成本</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch14">
+      <header class="ch-head">
+        <span class="ch-badge">14</span>
+        <div class="ch-titles">
+          <h3>知識檢索 (RAG)</h3>
+          <p class="ch-sub">RAG 讓 LLM 先從外部知識庫語意檢索再生成，解決訓練資料時效與私有知識的根本限制。</p>
+        </div>
+        <span class="ch-pages">18 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">檢索增強生成(Retrieval-Augmented Generation, RAG)模式的核心前提是：大型語言模型(LLM)的知識在訓練完成後即凍結，無法涵蓋即時資訊、企業內部文件或高度專業領域的最新動態。RAG 透過在生成回答前先從外部知識庫撈取相關片段、再將這些片段附加到原始提示，讓 LLM 得以「翻書作答」而非靠記憶猜測，從而降低幻覺(hallucination)風險、提升可溯源性。</p>
+
+<h3>這個模式是什麼</h3>
+<p>RAG 是一種將「檢索」步驟插入 LLM 推理流程的架構模式。使用者的查詢不直接送進模型，而是先觸發一次語意搜尋(semantic search)，從外部資料庫找出與查詢意圖最相近的文字片段，再把這些片段拼接到提示中，最後才由 LLM 根據增強後的提示生成回答。回答可附帶來源引用，讓使用者驗證。</p>
+
+<h3>解決什麼問題</h3>
+<ul>
+  <li>LLM 訓練資料的時效性限制：無法回答訓練截止日後發生的事。</li>
+  <li>私有知識封閉性：企業內部的規章、產品文件、支援票等資料從未進入訓練集。</li>
+  <li>幻覺風險：把生成根據綁定到可查驗的外部來源，錯誤率明顯降低。</li>
+  <li>引用缺失：RAG 的答案可追溯到具體來源段落，滿足法規或稽核需求。</li>
+</ul>
+
+<h3>怎麼運作</h3>
+<p>RAG 的運作依賴四個核心機制：</p>
+<ul>
+  <li><strong>嵌入(Embedding)：</strong>文字被轉換成高維數值向量，語意相近的文字在向量空間中距離較近。例如「小貓」與「貓咪」的向量距離遠比「小貓」與「汽車」近。</li>
+  <li><strong>文件分塊(Chunking)：</strong>大型文件必須切成較小的片段才能精準比對，常見策略按段落或固定字元數切割，並保留少量重疊以避免上下文斷裂。分塊品質直接決定後續檢索的精準度。</li>
+  <li><strong>向量資料庫(Vector Database)：</strong>儲存所有片段的向量，並針對相似度查詢最佳化。查詢時使用者的問題也被轉成向量，資料庫以近似最近鄰演算法（如 HNSW）在毫秒內找出語意最近的片段。向量搜尋可與關鍵字演算法 BM25 混合使用（混合搜尋, hybrid search），兼顧精確詞彙比對與語意理解。</li>
+  <li><strong>提示增強與生成：</strong>取回的片段與原始查詢合併成一個富含脈絡的提示，送入 LLM 生成最終答案。</li>
+</ul>
+<p>挑戰方面：若答案所需資訊分散在多份文件、分塊策略切斷關鍵上下文、或不同來源互相矛盾，標準 RAG 容易失準。此外，知識庫需要定期更新，整個前置處理流程（分塊、向量化、入庫）本身也有延遲與成本。</p>
+<p>RAG 有兩種進化形態。<strong>圖譜 RAG(GraphRAG)</strong>以知識圖譜取代純向量庫，節點代表實體、邊代表關係，能回答需跨文件推導因果或關聯的複雜問題，代價是建構與維護知識圖譜的成本顯著偏高。<strong>代理式 RAG(Agentic RAG)</strong>則在檢索層之上加入一個推理代理，主動評估來源時效性（淘汰過期文件）、調解矛盾資訊（優先採信更具權威性的來源）、分解多步查詢（把複合問題拆成數個子查詢分別檢索再綜合），乃至偵測知識缺口後主動呼叫外部工具（如即時網路搜尋 API）補足。代理式 RAG 的代價是工程複雜度與延遲都明顯上升，代理本身的推理邏輯也可能引入新的錯誤來源。</p>
+
+<h3>實作要點</h3>
+<p>原文給出三種框架範例：</p>
+<ul>
+  <li><strong>Google ADK + Google Search 工具：</strong>將 <code>google_search</code> 作為工具直接掛載到 <code>Agent</code>，是最輕量的即時外部知識接入方式，無需自建向量庫。</li>
+  <li><strong>Google ADK + Vertex AI RAG Corpus：</strong>透過 <code>VertexAiRagMemoryService</code> 連接 GCP 上預建的 RAG 語料庫，以 <code>SIMILARITY_TOP_K</code>（回傳片段數上限）和 <code>VECTOR_DISTANCE_THRESHOLD</code>（語意距離門檻）控制檢索精準度，適合需持久化、大規模語料的企業應用。</li>
+  <li><strong>LangChain + LangGraph + Weaviate：</strong>完整示範從文件載入（<code>TextLoader</code>）、分塊（<code>CharacterTextSplitter</code>，chunk_size=500、overlap=50）、嵌入生成（<code>OpenAIEmbeddings</code>）、向量庫存入（<code>Weaviate</code>），到以 <code>StateGraph</code> 定義 retrieve → generate 兩節點的狀態機工作流。向量庫選項方面，原文亦提及 Pinecone、Chroma DB、Milvus、Qdrant，以及可擴充向量能力的 Redis、Elasticsearch 與 Postgres（<code>pgvector</code> 擴充套件），底層索引函式庫則有 Meta AI 的 FAISS 與 Google Research 的 ScaNN。</li>
+</ul>
+
+<h3>適用場景與取捨</h3>
+<ul>
+  <li><strong>企業內部問答：</strong>HR 規章、技術手冊、產品規格等私有文件，是 RAG 最典型的使用場景。</li>
+  <li><strong>客服與幫助台：</strong>從常見問題庫、支援票記錄中取回一致答案，減少人工介入。</li>
+  <li><strong>個人化內容推薦：</strong>語意比對用戶偏好，找出概念相關而非只詞彙重疊的內容。</li>
+  <li><strong>時事摘要：</strong>整合即時新聞 feed，使 LLM 可回應訓練截止日後的事件。</li>
+</ul>
+<p>取捨：標準 RAG 建置門檻低、延遲尚可接受，但對碎片化資訊束手無策；GraphRAG 處理複雜關聯查詢能力強，但知識圖譜建構成本高；Agentic RAG 可靠性最佳，但延遲與工程複雜度也最高。選擇哪一層取決於查詢複雜度、資料更新頻率、以及可接受的回應延遲。</p>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article></section><section class="part" id="part4">
+    <div class="part-head">
+      <span class="part-no">Part 4</span>
+      <h2>規模化與進階能力</h2>
+      <p class="part-desc">多代理跨系統通訊、成本與算力最佳化、進階推理、安全護欄、評估監控、排序與主動探索。</p>
+    </div><article class="chapter" id="ch15">
+      <header class="ch-head">
+        <span class="ch-badge">15</span>
+        <div class="ch-titles">
+          <h3>代理間通訊 (A2A)</h3>
+          <p class="ch-sub">A2A 協定以 Agent Card 與 HTTP 任務交換，讓不同框架的 AI 代理跨界互通、委派任務。</p>
+        </div>
+        <span class="ch-pages">15 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">代理間通訊(Inter-Agent Communication, A2A) 是一套由 Google 主導、業界多方聯合背書的開放 HTTP 標準，專門解決不同框架的 AI 代理無法互通的根本問題。當單一代理面對複雜、多面向任務時能力有限，A2A 提供共同語言，讓以 Google ADK、LangGraph、CrewAI 等不同技術棧建構的代理得以相互委派任務、交換資訊、協作完成更大的工作流程。</p>
+
+<h3>這個模式是什麼</h3>
+<p>A2A 協定(A2A Protocol) 是一個以 HTTP(S) 為傳輸層、以 JSON-RPC 2.0 為訊息格式的開放標準。它讓不同技術框架的 AI 代理能夠彼此發現、溝通與委派任務，而不需要知道對方的內部實作細節。Atlassian、Salesforce、SAP、ServiceNow、MongoDB、LangChain 等公司已宣布支援；Microsoft 計畫將其整合進 Azure AI Foundry 與 Copilot Studio。</p>
+
+<h3>解決什麼問題</h3>
+<p>傳統多代理系統的整合成本高、開發週期長，根本原因是缺少跨框架的共同協定。各代理即便能力互補，也因語言不通而形成孤島。A2A 針對三個具體痛點：</p>
+<ul>
+  <li>跨框架互通：ADK、LangGraph、CrewAI 等建置的代理可以直接溝通，不需為每對組合寫客製橋接層。</li>
+  <li>長程非同步任務：複雜工作流中，單次同步呼叫不夠用；A2A 的任務狀態機（已提交／執行中／完成）原生支援非同步排程。</li>
+  <li>動態服務發現：代理的能力可以在執行時被其他代理自動發現，不需在設計期硬編碼依賴。</li>
+</ul>
+
+<h3>怎麼運作</h3>
+<p>A2A 圍繞五個核心概念運作：</p>
+<ul>
+  <li>核心角色(Core Actors)：使用者(User)、A2A 用戶端代理(A2A Client Agent) 與 A2A 伺服器代理(A2A Server Agent)。伺服器代理以「不透明系統」運作，用戶端不需了解其內部邏輯。</li>
+  <li>代理名片(Agent Card)：一份 JSON 格式的數位身份檔，記載代理的端點 URL、版本、支援的輸入輸出模式、技能清單(skills)及驗證需求。其他代理透過它決定是否呼叫、如何呼叫。</li>
+  <li>服務發現(Agent Discovery)：三種方式——在標準路徑 <code>/.well-known/agent.json</code> 公開（適合公開服務）、發布到企業集中式登錄(Curated Registry)、或直接私下分享（緊密耦合系統）。Agent Card 端點本身也需要用存取控制或雙向 TLS (mTLS) 保護。</li>
+  <li>任務與訊息(Task &amp; Message)：每個工作單元是一個有唯一 ID 的任務，訊息(Message) 由屬性(attributes) 元資料與一或多個部分(parts) 組成，parts 可以是純文字、檔案或結構化 JSON。代理產生的輸出稱為製品(artifacts)，同樣可以分段串流。跨多次互動的上下文由伺服器端產生的 <code>contextId</code> 維繫。</li>
+  <li>互動機制(Interaction Mechanisms)：四種模式——同步請求/回應（<code>sendTask</code>，適合快速操作）、非同步輪詢（適合較長任務，立即回傳工作中狀態再讓用戶端定期查詢）、伺服器推送事件(Server-Sent Events, SSE) 串流（<code>sendTaskSubscribe</code>，適合即時遞增結果）、Webhook 推播通知（最長程任務，任務完成時主動推送）。</li>
+</ul>
+<p>安全性方面，A2A 透過 mTLS 加密連線、OAuth 2.0 或 API Key 憑證以 HTTP header 傳遞（避免暴露在 URL 或訊息本體），並強制記錄完整稽核日誌。</p>
+
+<h3>實作要點</h3>
+<p>原文使用 Google 代理開發套件(Google ADK, Agent Development Kit) 示範。以 Python 為例，主要步驟：</p>
+<ul>
+  <li>用 <code>google.adk.agents.LlmAgent</code> 建立代理本體，指定模型（如 Gemini 2.0 Flash）、指令與工具集（如 <code>CalendarToolset</code>）。</li>
+  <li>定義 <code>AgentSkill</code> 物件描述代理能做什麼，再組進 <code>AgentCard</code> 並設定端點 URL 與能力旗標（例如 <code>streaming=True</code>）。</li>
+  <li>用 <code>ADKAgentExecutor</code> 包裝代理，搭配 <code>InMemoryTaskStore</code>、<code>InMemorySessionService</code>、<code>InMemoryArtifactService</code> 處理任務狀態。</li>
+  <li>以 <code>A2AStarletteApplication</code> 將 Agent Card 與請求處理器(DefaultRequestHandler) 組合成標準 Starlette web 應用，再用 Uvicorn 啟動 HTTP 服務，對外暴露 A2A 端點。</li>
+  <li>A2A 官方範例儲存庫(a2a-samples) 提供 Python、Java、Go 版本，涵蓋 LangGraph、CrewAI、Azure AI Foundry 的整合範例，採 Apache 2.0 授權。</li>
+</ul>
+<p>A2A 與 Anthropic 的模型情境協定(Model Context Protocol, MCP) 定位不同：MCP 處理代理與外部資料或工具的介面；A2A 處理代理之間的協調與任務委派。兩者互補，可同時使用於同一系統。</p>
+
+<h3>適用場景與取捨</h3>
+<p>適用場景：</p>
+<ul>
+  <li>需要跨框架整合多個專門代理（各自負責資料收集、分析、報告生成等子任務）的企業工作流自動化。</li>
+  <li>需要在執行時動態發現並呼叫其他代理能力的系統，而非設計期硬接線。</li>
+  <li>大規模多代理系統需要獨立擴展個別代理（各跑在不同 port 或節點），而非統一部署。</li>
+</ul>
+<p>取捨：</p>
+<ul>
+  <li>A2A 增加了一層 HTTP 往返，對低延遲場景（毫秒級即時互動）有額外成本，同步呼叫仍受網路延遲影響。</li>
+  <li>Agent Card 和任務狀態管理帶來少量設計負擔；簡單的單代理或同框架場景直接呼叫函式成本更低，不必引入 A2A。</li>
+  <li>協定本身仍在演進，生產環境落地需評估各框架 SDK 的成熟度與 Agent Card 管理的維運複雜度。</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch16">
+      <header class="ch-head">
+        <span class="ch-badge">16</span>
+        <div class="ch-titles">
+          <h3>資源感知最佳化</h3>
+          <p class="ch-sub">依請求複雜度動態路由至對應等級模型，在回應品質與 API 成本之間做程式化取捨。</p>
+        </div>
+        <span class="ch-pages">16 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">資源感知最佳化(Resource-Aware Optimization)是一種讓智慧代理人在執行期間動態監控並分配運算、時間與金錢資源的設計模式。它的核心主張是：不同複雜度的任務應對應不同等級的模型與工具，而非一律使用最強大（也最昂貴）的選項。</p>
+
+<h3>這個模式是什麼</h3>
+<p>資源感知最佳化不同於單純的任務規劃，後者關注的是動作順序，前者關注的是在執行每一個動作時，要花多少算力、等多少時間、付多少費用。當可用資源充裕時，系統使用精度更高的模型；當預算或時間受限時，系統自動降級到速度較快、成本較低的替代方案。</p>
+
+<h3>解決什麼問題</h3>
+<p>大型語言模型(LLM)的 API 呼叫成本與延遲差距懸殊——強模型可能比輕量模型貴上一個數量級，且回應時間更長。若對所有請求都使用最強模型，成本不可持續；若一律使用最便宜的模型，複雜任務的品質會嚴重下降。此外，主力模型可能因過載或限流而無法使用，缺乏備援機制會直接導致服務中斷。這個模式同時處理「平時的成本最佳化」與「異常時的優雅降級(graceful degradation)」兩個面向。</p>
+
+<h3>怎麼運作</h3>
+<p>核心機制是一個路由代理人(Router Agent)，負責在請求進入系統時先評估其複雜度，再轉發給對應等級的模型。評估方式從簡單到複雜都有：</p>
+<ul>
+  <li>基於規則：以查詢字數或關鍵字作為閾值，短查詢走輕量模型，長查詢走強模型。</li>
+  <li>基於 LLM 分類器：用一個分類模型判斷請求屬於「簡單事實」、「多步推理」或「需要即時資訊」，再分別路由到對應模型或觸發外部搜尋。</li>
+  <li>提示調校(prompt tuning)與微調(fine-tuning)：對路由分類器本身持續改進，使路由決策更準確。</li>
+</ul>
+<p>備援鏈(fallback chain)是另一個關鍵機制：預先定義一組有優先順序的模型清單，主模型失敗時自動嘗試下一個，直到有模型成功回應為止。</p>
+<p>批評代理人(Critique Agent)作為品質把關層，評估模型回應的準確性與完整性，並將結果回饋給路由邏輯，讓系統能識別「簡單問題被送去強模型」或「複雜問題被送去輕量模型」這兩類誤路由，進而調整分類策略。</p>
+
+<h3>實作要點</h3>
+<ul>
+  <li>Google ADK(Agent Development Kit)：書中範例以 <code>google.adk.agents.Agent</code> 和 <code>BaseAgent</code> 建構多代理架構，將 <code>gemini-2.5-pro</code> 與 <code>gemini-2.5-flash</code> 分別封裝為不同代理人；<code>QueryRouterAgent</code> 繼承 <code>BaseAgent</code>，在 <code>_run_async_impl</code> 中實作路由邏輯。</li>
+  <li>OpenAI 路由範例：用 <code>gpt-4o</code> 作為分類器，將查詢標記為 <code>simple</code>、<code>reasoning</code>、<code>internet_search</code>，分別路由至 <code>gpt-4o-mini</code>、<code>o4-mini</code> 或搭配 Google Custom Search API 的 <code>gpt-4o</code>。</li>
+  <li>OpenRouter：提供統一 API 端點存取數百個模型。設定 <code>"model": "openrouter/auto"</code> 可讓平台自動選擇最佳模型；設定 <code>"models": [...]</code> 陣列則啟用順序備援，依序嘗試直到成功。</li>
+  <li>批評代理人的系統提示需明確界定：評估範圍（事實正確性、完整性、偏向性）、回饋格式（建設性、指向具體問題點）、以及是否同時檢視原始查詢與生成回應。</li>
+</ul>
+
+<h3>適用場景與取捨</h3>
+<p>此模式適合以下情境：</p>
+<ul>
+  <li>API 呼叫有嚴格預算上限，需要在品質與成本之間做程式化的取捨。</li>
+  <li>延遲敏感型應用（如即時客服、串流分析），簡單請求必須在毫秒級內回應。</li>
+  <li>部署於邊緣裝置(edge device)或電池供電硬體，算力與耗電量受限。</li>
+  <li>多代理工作流程中不同子任務的資源需求差異懸殊，例如旅遊規劃的「整體行程安排」需要強模型，而「查詢航班價格」這類重複性工具呼叫用輕量模型即可。</li>
+</ul>
+<p>主要取捨在於路由本身有成本：每次請求都多一次分類推論，若路由模型選得過重，節省的費用可能被路由成本抵消。簡單規則路由（字數閾值）幾乎零開銷但準確度低；LLM 路由準確度高但引入延遲與費用。此外，批評代理人改善路由品質的效果是累積的，短期內不會立即反映在成本節省上，需要足夠的流量才能讓回饋機制發揮作用。</p>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch17">
+      <header class="ch-head">
+        <span class="ch-badge">17</span>
+        <div class="ch-titles">
+          <h3>推理技巧</h3>
+          <p class="ch-sub">從 CoT 到 ReAct、ToT 與多代理辯論，系統性說明如何讓代理人在推論期投入更多計算以實現可稽核的多步驟自主推理。</p>
+        </div>
+        <span class="ch-pages">24 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">第 17 章聚焦於讓 AI 代理人(AI agent)具備多步驟邏輯推理能力的核心技術。這些技巧的共同前提是：在推論期(inference time)投入更多計算資源，讓模型得以拆解問題、探索多條解題路徑，並在輸出前自我修正，而非以單次前向傳播就給出答案。</p>
+
+<h3>這個模式是什麼</h3>
+<p>本章涵蓋的推理技巧構成一個從「單鏈」到「多路徑」再到「多代理人協作」的技術光譜：鏈式思考(Chain-of-Thought, CoT)、思維樹(Tree-of-Thought, ToT)、自我修正(Self-Correction)、程式輔助語言模型(Program-Aided Language Models, PALMs)、強化學習可驗證獎勵(Reinforcement Learning with Verifiable Rewards, RLVR)、推理與行動框架(ReAct)、辯論鏈(Chain of Debates, CoD)、辯論圖(Graph of Debates, GoD)，以及多代理系統搜尋(Multi-Agent System Search, MASS)。這些技術並非互斥，實務上往往組合使用。</p>
+
+<h3>解決什麼問題</h3>
+<p>單次推論對多跳查詢(multi-hop query)、數學計算、程式偵錯、策略規劃、醫療診斷與法律分析等任務的準確率普遍偏低，原因在於模型無法在內部維持足夠長的中間步驟狀態。這些技術的目標是讓推理過程顯式化，從而提高可稽核性與準確度，並在出錯時允許回溯。</p>
+
+<h3>各技術怎麼運作</h3>
+<ul>
+  <li><strong>CoT（鏈式思考）</strong>：透過 few-shot 範例或「逐步思考」指令，迫使模型輸出中間推理步驟而非直接答案。步驟顯式化後，複雜問題被拆成較小的子問題，準確率與可解釋性同步提升。</li>
+  <li><strong>ToT（思維樹）</strong>：在 CoT 基礎上引入分支結構，讓模型同時維護多條推理路徑，並可回溯到較早的節點重新探索，適合需要策略性決策的任務。</li>
+  <li><strong>Self-Correction（自我修正）</strong>：代理人在輸出前執行內部審查迴圈——先產生草稿，再對照原始需求逐項檢查缺陷，最後產出修正版本。此機制直接嵌入生成流程，無需外部評審者。</li>
+  <li><strong>PALMs（程式輔助語言模型）</strong>：模型遇到精確計算或邏輯操作時，生成可執行的程式碼（通常是 <code>Python</code>）並運行，再將結果轉回自然語言。計算由確定性程式環境處理，消除 LLM 在算術上的不穩定性。Google ADK 的 <code>BuiltInCodeExecutor</code> 即為此模式的具體實作。</li>
+  <li><strong>RLVR（強化學習可驗證獎勵）</strong>：針對數學、程式等有客觀答案的領域，以試錯方式訓練模型產生長達數千 token 的推理軌跡(reasoning trajectory)。與靜態 CoT prompt 相比，模型能根據問題難度動態調整思考深度，並學會回溯與自我修正。</li>
+  <li><strong>ReAct（推理與行動）</strong>：將 CoT 推理與外部工具呼叫交織成「思考 → 行動 → 觀察」的迴圈。代理人每次工具呼叫後，把環境回傳的觀察納入下一輪思考，形成動態適應能力。相較於純粹的 CoT，ReAct 可在真實環境中執行查詢、計算或 API 呼叫。</li>
+  <li><strong>CoD（辯論鏈）</strong>：由 Microsoft 提出，多個異質模型互相提出論點、批判對方推理，最終共識作為答案。目標是透過集體智慧降低單一模型的偏見與錯誤。</li>
+  <li><strong>GoD（辯論圖）</strong>：將辯論結構從線性鏈擴展為有向圖——每個論點是節點，邊代表「支持」或「反駁」關係。結論由整個圖中最強支撐的節點群集決定，而非序列末端的節點，更貼近真實辯論的非線性特質。</li>
+  <li><strong>MASS（多代理系統搜尋）</strong>：自動化尋找最優多代理架構的框架，分三階段執行：(1) 個別代理人的 prompt 最佳化，(2) 代理人互動拓樸的最佳化（以增量影響力為搜尋權重），(3) 整個系統的 prompt 聯合最佳化。實驗顯示，MASS 優化後的系統顯著勝過人工設計的多代理架構。</li>
+</ul>
+
+<h3>實作要點</h3>
+<ul>
+  <li><strong>推論縮放定律(Scaling Inference Law)</strong>：對同一個模型，增加推論期計算量（如生成多個候選答案再取最優）往往能讓較小模型超越不加思考的較大模型，是降低部署成本的關鍵設計槓桿。</li>
+  <li><strong>Deep Research 實作</strong>：Google 開源的 <code>gemini-fullstack-langgraph-quickstart</code> 以 <code>LangGraph</code> 實作了 ReAct 式的迭代搜尋代理人：<code>generate_query</code> → <code>web_research</code> → <code>reflection</code>（反思知識缺口）→ 視需要回到 <code>web_research</code> 或進入 <code>finalize_answer</code>。</li>
+  <li><strong>MASS 的三原則</strong>：先以高品質 prompt 個別優化每個代理人；以影響力加權方式搜尋拓樸而非盲目枚舉；找到最佳拓樸後做系統級 prompt 聯合調優。</li>
+  <li>ReAct 中思考頻率可依任務調整：知識密集型任務（如事實查核）每次行動後都加入思考；決策步驟多的任務（如環境導航）則稀疏使用思考節點以降低延遲。</li>
+</ul>
+
+<h3>適用場景與取捨</h3>
+<ul>
+  <li><strong>CoT</strong>：適合任何需要多步驟邏輯的任務；成本低，但只探索單一推理路徑，複雜問題容易陷入局部錯誤。</li>
+  <li><strong>ToT / Self-Correction</strong>：需要評估多個策略或品質要求高的場景；計算成本顯著增加，適合離線或非即時任務。</li>
+  <li><strong>PALMs</strong>：適合精確計算、資料操作等結果確定性要求高的任務；需要可執行的代碼環境，沙箱安全性需額外考量。</li>
+  <li><strong>RLVR 推理模型</strong>：適合有客觀評分標準的領域；訓練成本高，推論 token 數大幅增加，部署成本需納入評估。</li>
+  <li><strong>ReAct</strong>：適合需要與外部工具或資料庫互動的動態任務；每輪工具呼叫有延遲，失敗的工具回傳會污染後續推理，需要健壯的錯誤處理。</li>
+  <li><strong>CoD / GoD</strong>：適合需要高可信度、低偏見的決策場景；需要多個模型實例並行，基礎設施成本與協調複雜度均較高。</li>
+  <li><strong>MASS</strong>：適合生產級多代理系統的系統性調優；搜尋空間仍大，屬進階主題，前置研究成本較高。</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch18">
+      <header class="ch-head">
+        <span class="ch-badge">18</span>
+        <div class="ch-titles">
+          <h3>安全護欄</h3>
+          <p class="ch-sub">在輸入、工具呼叫、輸出三層插入 LLM 政策審查與回調，讓自主代理在不縮減能力的前提下維持安全、合規與可審計。</p>
+        </div>
+        <span class="ch-pages">20 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">護欄（Guardrails）是讓自主代理可信賴、可部署的必要前提，而非對功能的限縮。隨著代理愈趨自主並深入關鍵業務，不受約束的大型語言模型（LLM）會產生有害、偏頗或事實錯誤的輸出，並暴露在越獄（Jailbreaking）等對抗性攻擊下；護欄正是防止這些失控行為的多層防禦機制。</p>
+
+<h3>這個模式是什麼</h3>
+<p>護欄模式（Guardrails Pattern）是一套以「輸入過濾 → 代理執行 → 輸出過濾」為骨架的安全架構，將安全控制點分佈在代理生命週期的多個節點，而非只靠單一防線。它的目標是讓代理的行為在數值、道德與法規三個維度上保持可預測、可審計。</p>
+
+<h3>解決什麼問題</h3>
+<p>無護欄的代理面臨以下具體風險：</p>
+<ul>
+  <li>生成有毒或偏頗內容（仇恨言論、歧視語言）</li>
+  <li>洩漏系統提示或機密操作細節（越獄攻擊）</li>
+  <li>在醫療、法律、金融等領域提供不負責任的建議</li>
+  <li>偏離業務範圍，捲入政治、宗教、競品比較等高風險話題</li>
+  <li>對抗性輸入（Adversarial Input）繞過安全設定，誘使模型執行惡意指令</li>
+</ul>
+<p>這些問題影響使用者安全、組織聲譽與法律合規，且難以在事後補救，因此需要在架構層面預先設防。</p>
+
+<h3>怎麼運作</h3>
+<p>護欄的實施位置分為三個主要層次：</p>
+<ul>
+  <li><strong>輸入驗證與清洗（Input Validation / Sanitization）</strong>：在代理接收使用者輸入前，以規則或輕量模型預篩。例如用 <code>Pydantic</code> 模型驗證結構化輸入的欄位型別與值域，或呼叫一個獨立的「政策執行代理」，透過提示詞（Prompt）定義不合規類別（越獄嘗試、禁止內容、離題討論、品牌負面言論），並要求模型回傳 JSON 格式的合規判決，結果再由 <code>validate_policy_evaluation</code> 函式以 <code>Pydantic</code> 二次校驗。</li>
+  <li><strong>輸出過濾與後處理（Output Filtering / Post-processing）</strong>：代理產出後，掃描毒性、偏見或洩露資訊；如有問題則攔截或觸發人工審查。前端渲染前也需對模型輸出做 HTML 清理，防止惡意腳本在瀏覽器執行。</li>
+  <li><strong>工具呼叫回調（Tool Use Callbacks）</strong>：在代理呼叫工具前攔截，驗證參數合法性。例如 Google ADK（Agent Development Kit）的 <code>before_tool_callback</code> 機制，可在工具執行前比對工具參數中的使用者 ID 與 Session 狀態是否一致；不符則直接返回錯誤字典，阻止工具執行。</li>
+</ul>
+<p>此外，可在提示詞層面設定行為約束（Behavioral Constraints），直接在系統指令中限定代理角色、禁止話題與回應格式，形成最輕量的防線。</p>
+
+<h3>實作要點</h3>
+<p>原文以 CrewAI 與 Google ADK 兩個框架展示具體實作：</p>
+<ul>
+  <li><strong>CrewAI 範例</strong>：定義一個專職「政策執法代理（Policy Enforcer Agent）」，使用 <code>gemini/gemini-2.0-flash</code>（低延遲、低成本）以 <code>temperature=0.0</code> 執行確定性判斷。任務（<code>Task</code>）層綁定 <code>guardrail</code> 參數與 <code>output_pydantic</code>，CrewAI 會在任務完成後自動呼叫驗證函式，若回傳 <code>False</code> 則視為任務失敗。四類不合規定義涵蓋：指令顛覆（越獄）、禁止內容（仇恨/危險/露骨/辱罵）、離題討論、品牌/競品資訊。政策設計的偏倚原則是「模糊時預設合規（err on compliant）」，以降低假陽性拒絕率。</li>
+  <li><strong>Google ADK 範例</strong>：以 <code>before_tool_callback</code> 在每次工具呼叫前執行 <code>validate_tool_params</code>，從 <code>ToolContext</code> 讀取 Session 狀態做參數比對；回傳 <code>None</code> 代表通過，回傳錯誤字典代表攔截。</li>
+  <li><strong>觀測性（Observability）</strong>：所有代理動作、工具呼叫與輸入輸出都應以結構化日誌記錄，支援異常溯源與效能調校。<code>logging</code> 層級從 <code>DEBUG</code> 到 <code>ERROR</code> 分層，審計追蹤需能將每個動作連結回觸發原因。</li>
+  <li><strong>最小權限原則（Principle of Least Privilege）</strong>：代理僅授予完成任務所需的最小工具集與資料存取範圍，限縮錯誤或攻擊的「爆炸半徑」。</li>
+  <li><strong>容錯設計</strong>：以 <code>try-except</code> 包裝關鍵路徑，對暫時性故障實作指數退避（Exponential Backoff）重試；狀態可回滾（Rollback）的 Checkpoint 機制等同傳統資料庫事務，讓代理在失控時能回到已知良好狀態。</li>
+</ul>
+
+<h3>適用場景與取捨</h3>
+<p>護欄對任何輸出會直接影響使用者、系統或商業信譽的代理應用都是必要的，包括客服聊天機器人、內容生成平台、法律/醫療輔助工具、人資篩選系統與科學研究助理。</p>
+<p>主要取捨如下：</p>
+<ul>
+  <li><strong>延遲成本</strong>：在主模型前後插入額外的 LLM 評估會增加端到端延遲。使用輕量快速模型（如 Gemini Flash Lite）可緩解，但無法完全消除。</li>
+  <li><strong>假陽性與假陰性的平衡</strong>：政策越嚴格，越多合法請求被誤攔；政策越寬鬆，越多有害內容滲入。偏倚方向應依業務風險容忍度調整，書中範例在模糊案例上偏向放行。</li>
+  <li><strong>維護成本</strong>：護欄需隨威脅樣態演進持續評估與更新，政策提示詞版本管理與回歸測試不可省略。</li>
+  <li><strong>人工介入（Human-in-the-Loop）</strong>：對高風險決策，自動護欄僅是第一道防線，仍需設計人工審查流程作為最終安全閥。</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch19">
+      <header class="ch-head">
+        <span class="ch-badge">19</span>
+        <div class="ch-titles">
+          <h3>評估與監控</h3>
+          <p class="ch-sub">用軌跡比對、LLM 評審員與正式合約，持續量測並約束代理在生產環境的效能與行為合規性。</p>
+        </div>
+        <span class="ch-pages">19 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">代理系統(agentic system)的非確定性本質使傳統軟體測試失效：同一輸入可能產生不同輸出，效能也會隨資料分布漂移而退化。第 19 章提出一套持續性的評估與監控架構，涵蓋離線評估指標、線上監控、軌跡比對、以及以 LLM 充當評審員三條主軸，並延伸到以正式「合約(contract)」約束代理行為的新範式。</p>
+
+<h3>這個模式是什麼</h3>
+<p>評估與監控(Evaluation and Monitoring)設計模式是一套外掛在代理系統之外的持續量測機制，負責回答三個問題：代理的輸出夠不夠好？執行路徑是否符合預期？隨時間效能是否退化？這個模式不取代代理本身的推理邏輯，而是在代理的每一次執行之外建立可觀測性(observability)閉環。</p>
+
+<h3>解決什麼問題</h3>
+<ul>
+  <li>效能漂移(performance drift)：輸入資料分布改變導致輸出品質悄悄下降，難以被靜態測試發現。</li>
+  <li>行為異常(anomaly detection)：代理在某些邊界條件下執行了未預期的工具呼叫或策略，可能源於攻擊或湧現的非預期行為。</li>
+  <li>主觀品質難量化：「有沒有幫到使用者」這類問題無法用字串比對評分，需要更深層的語義或 LLM 輔助評估。</li>
+  <li>多代理協作驗證：單一代理的測試無法捕捉代理間傳遞錯誤資料或分工失調的問題。</li>
+  <li>生產環境合規：企業場景需要稽核日誌、KPI 告警，以及可追溯至具體執行步驟的問責機制。</li>
+</ul>
+
+<h3>怎麼運作</h3>
+<p><strong>離線評估(offline evaluation)</strong>分為兩種檔案格式：測試檔(test file，JSON)記錄單一會話的多輪互動，適合單元測試；評估集檔(evalset file)則包含多個完整會話，用於模擬複雜多輪對話的整合測試。每一筆記錄都定義使用者查詢、預期工具呼叫軌跡、中間代理回應，以及最終參考答案，評估時將實際執行路徑與這個「地面實況(ground truth)軌跡」對齊。</p>
+<p><strong>軌跡評估(trajectory evaluation)</strong>提供六種比對策略：完全比對(exact match)、有序比對(in-order match)、任意順序比對(any-order match)、精確率(precision)、召回率(recall)，以及單工具檢核(single-tool use)。高風險場景選完全比對，彈性任務則可降低至有序或任意順序比對。</p>
+<p><strong>線上監控(online monitoring)</strong>主要追蹤三項指標：回應準確性（從字串完全比對升級到 Levenshtein 距離、Jaccard 相似度、嵌入向量餘弦相似度(cosine similarity)等語義度量）、延遲(latency)，以及 LLM 呼叫的輸入/輸出代幣(token)用量。延遲與代幣資料建議持久化到時序資料庫或可觀測性平台，而非僅輸出到控制台。</p>
+<p><strong>LLM 充當評審員(LLM-as-a-Judge)</strong>：對於「有幫助性(helpfulness)」等主觀標準，由另一個 LLM 依據預定義評分標準對輸出打分。評分準則以結構化 rubric 形式傳入，要求模型以 JSON 回傳分數、理由、具體回饋與建議動作。評分溫度(temperature)設低值以提升確定性。</p>
+<p><strong>多代理評估</strong>額外關注四個維度：代理間資料傳遞的正確性、任務排程是否遵照計畫、路由是否選對專責代理、以及新增代理後整體效能是否確實提升而非引入衝突。</p>
+
+<h3>實作要點</h3>
+<ul>
+  <li><strong>Google ADK(Agent Development Kit)</strong>：支援三種評估入口——<code>adk web</code>（互動式 UI，可直接產生 evalset）、<code>pytest</code> 整合（呼叫 <code>AgentEvaluator.evaluate</code>，指定代理模組與測試檔路徑）、以及 <code>adk eval</code> CLI（適合 CI/CD 流程的全自動評估）。</li>
+  <li>回應準確性示範以 <code>evaluate_response_accuracy</code> 函式起步，說明字串完全比對的侷限性：語義等價的句子會因語序不同被評為 0 分，生產場景需換用嵌入模型或 LLM 評審。</li>
+  <li>代幣追蹤以 <code>LLMInteractionMonitor</code> 類別示範累計輸入/輸出代幣，實際部署應接入 LLM API 的原生 tokenizer 而非以空白分割估算。</li>
+  <li>LLM 評審員範例使用 <code>google.generativeai</code>（Gemini 模型），以結構化 rubric 評估法律問卷品質，輸出包含整體分數、分項回饋與建議動作的 JSON。</li>
+  <li>延遲與代幣數據的持久化目標可選：結構化日誌（JSON）、時序資料庫（<code>InfluxDB</code>/<code>Prometheus</code>）、資料倉儲（<code>Snowflake</code>/<code>BigQuery</code>/<code>PostgreSQL</code>）、或可觀測性平台（<code>Datadog</code>/<code>Splunk</code>/<code>Grafana Cloud</code>）。</li>
+</ul>
+
+<h3>AI 合約範式（進階）</h3>
+<p>本章末段提出「承包商(contractor)」模型，以正式合約(formalized contract)取代模糊提示詞，作為評估與監控的上游約束機制。合約明定可驗證的交付物規格、允許使用的資料來源、預期成本與完成時限，使輸出是否達標變得可客觀檢驗。配合四個支柱運作：</p>
+<ul>
+  <li><strong>正式合約</strong>：單一事實來源，排除歧義。</li>
+  <li><strong>動態協商與回饋生命週期</strong>：代理在執行前可返回資源不可及或條件矛盾的告知，而非靜默失敗。</li>
+  <li><strong>品質導向的迭代執行</strong>：代理自行跑測試、評分、修正直到通過驗收條件，再回傳結果。</li>
+  <li><strong>階層分解(hierarchical decomposition)與子合約</strong>：主代理將複雜任務拆解為可分派給專責代理的子合約，使大型專案保持可追蹤性。</li>
+</ul>
+
+<h3>適用場景與取捨</h3>
+<p>適用：已部署至生產環境的代理、受監管產業（金融、法律、醫療）需要合規稽核、代理版本 A/B 比較、以及效能可能隨時間漂移的長期運行系統。</p>
+<p>取捨：</p>
+<ul>
+  <li>人工評估(human evaluation)準確度最高、能捕捉細微行為，但難以規模化且成本高。</li>
+  <li>LLM 評審員一致性佳、可擴展，但受底層模型能力限制，且可能略過中間步驟的品質問題。</li>
+  <li>自動化指標(automated metrics)客觀且高效，但難以涵蓋代理的全部能力面向。</li>
+  <li>軌跡評估增加了測試維護成本：ground truth 軌跡需隨代理版本演進而更新，否則會產生大量假陽性。</li>
+  <li>合約範式顯著提升可靠性，但要求前期投入大量規格定義工作，不適合快速原型場景。</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch20">
+      <header class="ch-head">
+        <span class="ch-badge">20</span>
+        <div class="ch-titles">
+          <h3>優先排序</h3>
+          <p class="ch-sub">透過評估緊迫性、重要性與依賴關係，讓代理人在資源受限的動態環境中自主決定任務執行順序。</p>
+        </div>
+        <span class="ch-pages">10 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">優先排序(Prioritization)模式讓代理人(Agent)在資源有限、目標衝突的動態環境中，能夠自主判斷下一步該做什麼，而不是對所有任務一視同仁或隨機執行。它是從「能執行任務」到「能策略性地管理任務」的關鍵躍升。</p>
+
+<h3>這個模式是什麼</h3>
+<p>優先排序模式是一種代理人設計模式，賦予代理人評估、排名並選擇任務的能力。它不是單一演算法，而是一套決策框架：定義評估標準、對待辦項目打分、依得分選出下一個行動，並在環境變化時動態調整順序。這個模式可以發生在三個層次：選擇最高層目標（該做哪件大事）、排列計畫內的子步驟（先做哪一步），以及在可用動作中即時挑選（現在呼叫哪個工具）。</p>
+
+<h3>解決什麼問題</h3>
+<p>當代理人面對的待辦清單不止一項，且各項之間存在輕重緩急差異時，如果沒有排序機制，代理人的行為會出現以下問題：</p>
+<ul>
+  <li>花大量算力處理低價值任務，忽略高影響力任務</li>
+  <li>在依賴關係尚未滿足時貿然執行後續步驟，導致失敗</li>
+  <li>無法因應突發事件（如新的緊急警報）即時調整計畫</li>
+  <li>在多目標情境下無法取捨，陷入低效循環</li>
+</ul>
+<p>本質上，這個模式解決的是「選擇爆炸(choice explosion)」問題：可行動作愈多，沒有排序就愈無從下手。</p>
+
+<h3>怎麼運作</h3>
+<p>優先排序的運作由四個核心要素構成：</p>
+<ul>
+  <li><strong>標準定義(criteria definition)：</strong>列出衡量任務的維度。常見維度包括緊迫性(urgency)（時間敏感程度）、重要性(importance)（對主目標的影響幅度）、依賴關係(dependencies)（是否為其他任務的前置條件）、資源可用性(resource availability)（所需工具或資料是否就緒）、成本效益比(cost/benefit)（投入資源 vs 預期產出），以及個人化代理人中的使用者偏好(user preferences)。</li>
+  <li><strong>任務評估(task evaluation)：</strong>對每個待辦項目逐一套用上述標準。方法從簡單的規則比對到讓大型語言模型(LLM)進行推理打分皆可。</li>
+  <li><strong>排程與選擇邏輯(scheduling/selection logic)：</strong>根據評估結果決定執行順序，可以是優先佇列(priority queue)，也可以是整合了規劃元件(planning component)的複雜演算法。</li>
+  <li><strong>動態重新排序(dynamic re-prioritization)：</strong>環境改變時（新緊急事件出現、截止日期逼近、資源狀態變動），代理人能夠重新計算優先順序，而非固守初始計畫。</li>
+</ul>
+
+<h3>實作要點</h3>
+<p>原文的程式碼範例以 LangChain 搭配 OpenAI 的 <code>gpt-4o-mini</code> 實作一個專案管理代理人，展示優先排序在工具使用層次的具體表現：</p>
+<ul>
+  <li>任務以 Pydantic 的 <code>BaseModel</code> 表示，屬性包含 <code>id</code>、<code>description</code>、<code>priority</code>（P0/P1/P2）、<code>assigned_to</code>；P0 對應緊急，P1 為預設中等，P2 為低優先。</li>
+  <li><code>SuperSimpleTaskManager</code> 用字典結構儲存任務，提供建立、更新、列出三個操作，確保 O(1) 查找效率。</li>
+  <li>代理人透過四個 <code>Tool</code> 與任務管理器互動：<code>create_new_task</code>、<code>assign_priority_to_task</code>、<code>assign_task_to_worker</code>、<code>list_all_tasks</code>。每個工具的入參以獨立的 Pydantic 模型定義，強制型別驗證。</li>
+  <li><code>ChatPromptTemplate</code> 中嵌入排序決策邏輯：系統提示明確要求代理人先建立任務取得 ID，再依請求內容判斷是否有優先級關鍵字（如「urgent」、「ASAP」映射至 P0），若資訊缺失則套用預設（P1、Worker A）。</li>
+  <li>使用 <code>AgentExecutor</code> 搭配 <code>ConversationBufferMemory</code>，讓代理人在多輪對話中維持任務狀態的連續性；<code>handle_parsing_errors=True</code> 使解析失敗時不中斷流程。</li>
+  <li>非同步執行（<code>asyncio</code>）讓代理人在等待 LLM 回應時不阻塞，符合實際多任務場景需求。</li>
+</ul>
+<p>這個範例沒有使用 Google ADK；優先排序邏輯完全由 LangChain ReAct 代理人架構(ReAct agent framework)承載，排序規則寫在系統提示而非外部排程器。</p>
+
+<h3>適用場景與取捨</h3>
+<p>適用場景：任何需要代理人自主管理多項衝突任務的環境，包括客服系統（區分系統停機與密碼重設的優先級）、雲端資源排程（尖峰期保留算力給關鍵應用）、自駕系統（安全煞車優先於省油）、金融交易機器人（高優先交易即時執行）、網路安全警報分類（依威脅嚴重度決定響應順序）。</p>
+<p>主要取捨：</p>
+<ul>
+  <li><strong>標準設計的主觀性：</strong>「重要性」與「緊迫性」的定義因業務場景而異，標準設計錯誤會導致系統性偏差（始終執行錯誤類型的任務）。</li>
+  <li><strong>動態重排的計算成本：</strong>頻繁重新評估所有待辦項目在任務數量大時會增加延遲，需要在響應速度與評估精準度之間取捨。</li>
+  <li><strong>LLM 排序 vs. 規則排序：</strong>讓 LLM 直接判斷優先級彈性高但不確定性也高；用明確規則（如 P0/P1/P2）控制優先級可預測性強但靈活度低。兩者可混用：規則處理結構化優先級，LLM 處理模糊語意映射（如「ASAP」→ P0）。</li>
+  <li><strong>餓死(starvation)風險：</strong>純粹優先高分任務，低優先任務可能永遠無法執行。實際系統需加入時間老化機制(aging)或最低執行保障。</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article><article class="chapter" id="ch21">
+      <header class="ch-head">
+        <span class="ch-badge">21</span>
+        <div class="ch-titles">
+          <h3>探索與發現</h3>
+          <p class="ch-sub">多代理人協作驅動假說生成與迭代演化，讓系統主動發現未知而非執行已知。</p>
+        </div>
+        <span class="ch-pages">14 頁</span>
+      </header>
+      <div class="ch-body">
+        <p class="lead">探索與發現(Exploration and Discovery)模式的核心主張：智能代理人不應只在已知解答空間內最佳化，而必須主動踏入未知領域，找出「未知的未知(unknown unknowns)」。這與強化學習中的探索－利用困境(exploration-exploitation dilemma)同源，但在代理人架構中被提升為一種設計哲學：系統的知識邊界本身是可擴張的目標，而非固定前提。</p>
+
+<h3>這個模式是什麼</h3>
+<p>探索與發現模式描述一類代理人系統，其設計目標是主動產生新知識，而非執行預先定義的任務。它與反應式代理人(reactive agent)的本質差異在於：反應式代理人等待輸入再回應；探索型代理人會自行設定子目標、主動蒐集資訊、提出假說並驗證，整個過程由代理人本身驅動。適用範圍包含開放性問題、解答空間未完全定義、或環境本身持續變化的場景。</p>
+
+<h3>解決什麼問題</h3>
+<p>靜態知識庫與預先程式化的邏輯在面對以下情境時會失效：</p>
+<ul>
+  <li>問題的解答本身尚未存在（科學假說生成、新藥候選探索）</li>
+  <li>環境持續演化，舊有規則快速失效（市場趨勢、資安漏洞）</li>
+  <li>解答空間極大且稀疏，窮舉不可行（棋局策略、創意組合）</li>
+</ul>
+<p>這類問題的共同特徵是：人無法事先寫出完整規則，且不知道自己不知道什麼。探索模式的目標正是讓系統能自行識別知識缺口並填補它。</p>
+
+<h3>怎麼運作</h3>
+<p>本章以 Google 的人工智慧共同科學家(AI Co-Scientist)為主要案例，展示多代理人協作如何實現結構化探索。系統採用「生成、辯論、演化(generate-debate-evolve)」迭代循環，各代理人角色分工如下：</p>
+<ul>
+  <li>生成代理人(Generation agent)：透過文獻探索與模擬科學辯論產生初始假說</li>
+  <li>反思代理人(Reflection agent)：擔任同儕審查角色，評估假說的正確性與新穎性</li>
+  <li>排名代理人(Ranking agent)：以基於 Elo 的錦標賽機制比較並排序假說</li>
+  <li>演化代理人(Evolution agent)：精煉排名靠前的假說，包含概念簡化、合成與非傳統推理</li>
+  <li>鄰近代理人(Proximity agent)：建立假說的相似度圖(proximity graph)，協助景觀探索</li>
+  <li>元審查代理人(Meta-review agent)：整合所有審查與辯論的洞察，提供系統層級的改善回饋</li>
+</ul>
+<p>整體架構由監督代理人(supervisor agent)透過非同步任務執行框架協調，並引入測試時運算擴展(test-time compute scaling)機制：對重要問題分配更多計算資源進行迭代推理。</p>
+
+<h3>實作要點</h3>
+<p>本章提供的具體實作案例是開源框架 Agent Laboratory（MIT 授權，作者 Samuel Schmidgall），架構可分為四個階段：</p>
+<ul>
+  <li>文獻審查：代理人自主從 arXiv 等資料庫蒐集、分析並分類相關研究</li>
+  <li>實驗執行：代理人協作設計實驗、用 Python 撰寫並執行程式碼、透過 Hugging Face 存取模型，並根據結果迭代調整流程</li>
+  <li>報告撰寫：整合實驗結果與文獻洞察，以 LaTeX 格式輸出學術論文</li>
+  <li>知識共享：透過 AgentRxiv（去中心化自主研究代理人儲存庫）讓代理人間能累積共享發現</li>
+</ul>
+<p>角色分工遵循學術階層模型：<code>ProfessorAgent</code> 負責設定研究方向與任務分派；<code>PostdocAgent</code> 負責執行計畫、撰寫與執行程式碼；<code>ReviewersAgent</code> 以三個角色各自獨立評分（嚴謹性、影響力、原創性），產出包含 Originality、Soundness、Contribution 等維度的結構化 JSON 評審報告；<code>MLEngineerAgent</code> 與 <code>SWEngineerAgent</code> 透過對話協作產生資料前處理程式碼。</p>
+<p>評審提示詞(reviewer prompt)的設計刻意模擬人類審查者的認知框架，要求代理人從具體論文脈絡出發給出有依據的意見，而非通用評語。</p>
+
+<h3>適用場景與取捨</h3>
+<p>適用條件：解答空間未完全定義、目標是產生新假說或策略而非執行已知流程、領域複雜度高且資訊量超出單一 LLM 的有效處理範圍。典型場景包括科學研究自動化、市場趨勢偵測、資安漏洞探測、以及個人化教育路徑規劃。</p>
+<p>取捨與限制：</p>
+<ul>
+  <li>知識邊界：系統依賴開放取用文獻，付費牆後的關鍵研究可能缺失；負面實驗結果鮮少發表，但對研究者判斷至關重要，系統同樣無從取得</li>
+  <li>幻覺風險(hallucination)：底層 LLM 的事實錯誤會被代理人間相互強化而非過濾</li>
+  <li>安全邊界：需要對研究目標與產出的假說進行安全審查，防止系統被用於危險研究；Google Co-Scientist 在 1,200 個對抗性測試目標上展示了穩健的拒絕能力</li>
+  <li>人機分工定位：這些系統的設計哲學是擴增(augmentation)而非取代——科學家透過自然語言持續引導與修正，保持「科學家在迴路中(scientist-in-the-loop)」的監督角色</li>
+</ul>
+      </div>
+      <a class="toplink" href="#top">↑ 回頂端</a>
+    </article></section>
+    <footer>
+      <p><strong>版權與來源說明：</strong>本頁為個人讀書筆記，內容為閱讀後以自己的話重新整理的繁體中文摘要，<strong>非原書翻譯、非官方內容</strong>。原著著作權屬作者 Antonio Gulli 所有；作者將本書版稅全數捐給 Save the Children。原書資訊與購買：<a href="https://www.amazon.com/Agentic-Design-Patterns-Hands-Intelligent/dp/3032014018/" rel="noopener nofollow" target="_blank">Amazon — Agentic Design Patterns</a>。若需完整論述、程式碼與圖表，請以原書為準。</p>
+      <p>若原作者或權利人認為本整理有不妥之處，請告知即予調整或下架。</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>
